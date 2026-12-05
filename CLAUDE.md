@@ -320,7 +320,7 @@ esses dois); até 18/10 via todo mundo como o gateway do Docker, e cada
 
 ```bash
 echo 'DB_PASSWORD=urbisdev_local' > .env      # uma vez: senha do Postgres local
-docker compose up -d --build                  # http://localhost:8099
+docker compose up -d --build                  # http://localhost:8109
 docker compose exec -u www-data app php artisan migrate
 (cd src && npm ci && npm run build)           # só o painel precisa do build
 ```

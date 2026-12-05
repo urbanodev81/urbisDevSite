@@ -27,7 +27,7 @@ services:
 
   nginx:
     ports:
-      - "${NGINX_PORT:-8099}:80"
+      - "${NGINX_PORT:-8109}:80"
     # Substitui a lista do compose base: HTTP puro, sem o volume de certificados.
     volumes:
       - ./src/public:/var/www/html/public:ro

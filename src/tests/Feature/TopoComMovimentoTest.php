@@ -35,7 +35,7 @@ it('o topo é o palco: escuro nos dois temas, o título do painel como lema e os
         ->and($html)->toMatch('/\.sempre-escuro,\s*:root\s*\{/')
         ->and($html)->toMatch('/:root, html\.claro, \.sempre-escuro\s*\{/')
         // O título do painel é o h1, sob o logo.
-        ->and($html)->toContain('<h1 class="lema" id="lema">Software que resolve <em>problemas reais</em>.</h1>');
+        ->and($html)->toContain('<h1 class="lema" id="lema">Sites e sistemas <em>para o seu negócio</em>.</h1>');
 
     $palco = substr($html, strpos($html, 'id="palco"'), 4000);
     expect($palco)->toContain('class="btn btn-primary" href="#contato">Fale conosco')

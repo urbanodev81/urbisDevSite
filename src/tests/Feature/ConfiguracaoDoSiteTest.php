@@ -39,7 +39,7 @@ function contaDoSite(string $perfil): User
 
 it('sem nada gravado, o site mostra o texto de sempre', function () {
     $this->get('/')->assertOk()
-        ->assertSee('Software que resolve <em>problemas reais</em>.', false)
+        ->assertSee('Sites e sistemas <em>para o seu negócio</em>.', false)
         ->assertSee('contato@urbisdev.tech')
         ->assertSee('wa.me/5511976862551', false)
         ->assertDontSee('class="s-ig"', false)
@@ -156,3 +156,18 @@ it('imagem que não é de compartilhamento ou chave que não é imagem são recu
     $this->post('/painel/site/configuracoes/imagem/empresa.imagem_og', [])->assertSessionHasErrors('uuid');
     $this->post('/painel/site/configuracoes/imagem/contato.email', ['uuid' => $foto])->assertNotFound();
 });
+
+it('a migration do lema novo troca só o lema antigo gravado', function (string $gravado, string $depois) {
+    Configuracao::create(['chave' => 'home.hero_titulo', 'valor' => $gravado, 'grupo' => 'home']);
+
+    (require database_path('migrations/2026_12_17_100000_lema_novo_do_topo.php'))->up();
+
+    expect(Configuracao::where('chave', 'home.hero_titulo')->value('valor'))->toBe($depois)
+        ->and(ConfiguracaoDoSite::valor('home.hero_titulo'))->toBe($depois);
+
+    // A memória estática sobrevive entre testes: sem isto, o próximo lê este lema.
+    ConfiguracaoDoSite::esquecer();
+})->with([
+    'o antigo vira o novo' => ['Software que resolve *problemas reais*.', 'Sites e sistemas *para o seu negócio*.'],
+    'texto do painel fica' => ['Outro lema *escrito à mão*.', 'Outro lema *escrito à mão*.'],
+]);

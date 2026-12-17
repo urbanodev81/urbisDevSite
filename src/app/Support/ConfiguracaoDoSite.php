@@ -115,7 +115,7 @@ final class ConfiguracaoDoSite
             // o lema sob o logo, e a etiqueta e o texto do topo antigo saíram.
             'grupo' => 'home', 'tipo' => 'texto', 'rotulo' => 'Topo: lema',
             'ajuda' => 'A frase sob o logo, no topo da home. Ponha entre *asteriscos* o trecho que fica em destaque. Até 60 letras.',
-            'padrao' => 'Software que resolve *problemas reais*.',
+            'padrao' => 'Sites e sistemas *para o seu negócio*.',
             'regras' => ['required', 'string', 'max:60'],
             'enfase' => true,
         ],

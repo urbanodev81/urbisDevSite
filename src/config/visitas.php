@@ -38,7 +38,7 @@ return [
     'robos' => [
         'bot', 'crawl', 'spider', 'slurp', 'facebookexternalhit', 'whatsapp',
         'telegram', 'discord', 'preview', 'embedly', 'headless', 'lighthouse',
-        'pingdom', 'monitor', 'uptime', 'curl', 'wget', 'python', 'httpclient',
+        'pingdom', 'monitor', 'uptime', 'gatus', 'curl', 'wget', 'python', 'httpclient',
         'okhttp', 'go-http', 'java/', 'axios', 'node-fetch', 'scrapy',
     ],
 

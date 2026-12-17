@@ -52,12 +52,17 @@ it('quem está logado no painel não conta ao abrir o site', function () {
     expect(DB::table('visitas_dias')->count())->toBe(0);
 });
 
-it('robô não entra na visita e aparece como descartado', function () {
-    $this->withHeader('User-Agent', 'WhatsApp/2.23.20.0')->get('/')->assertOk();
+it('robô não entra na visita e aparece como descartado', function (string $agente) {
+    $this->withHeader('User-Agent', $agente)->get('/')->assertOk();
 
     expect((int) DB::table('visitas_dias')->value('visualizacoes'))->toBe(0)
         ->and((int) DB::table('visitas_dias')->value('robos'))->toBe(1);
-});
+})->with([
+    'prévia do WhatsApp' => 'WhatsApp/2.23.20.0',
+    // O nosso monitor (17/12/2026): abria ~200 páginas por dia e contava como
+    // uma visita diária, o que inflava as "páginas por visita".
+    'Gatus, o monitor da casa' => 'Gatus/1.0',
+]);
 
 it('os dois perfis abrem a tela de visitas com os números', function (string $perfil) {
     $this->withHeader('User-Agent', NAVEGADOR_DE_VERDADE)->get('/');

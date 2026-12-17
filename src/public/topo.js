@@ -40,11 +40,11 @@
        BootHelpDesk, sites de banda e de oficina). 1 = cor da marca.
        A MESMA lista do urbanodev.com.br: mudou lá, muda aqui. */
     var PALAVRAS = [
-        ['anunciar imóvel', 1], ['agendar visita', 0], ['captar leads', 1], ['publicar nos portais', 0],
-        ['emitir boleto', 0], ['receber por PIX', 1], ['montar o site', 0], ['votar em assembleia', 0],
-        ['filiar associado', 0], ['registrar sessão', 0], ['acompanhar evolução', 1], ['marcar treino', 0],
-        ['abrir chamado', 0], ['divulgar a agenda', 0], ['vender show', 1], ['pedir orçamento', 0],
-        ['publicar fotos', 0], ['app no celular', 1], ['avisar no WhatsApp', 0], ['tema escuro', 0],
+        ['site profissional', 1], ['anunciar imóvel', 0], ['sistema web', 1], ['agendar visita', 0],
+        ['app instalável (PWA)', 1], ['publicar nos portais', 0], ['captar leads', 1], ['receber por PIX', 0],
+        ['painel administrativo', 0], ['pedir orçamento', 0], ['suporte e manutenção', 1], ['abrir chamado', 0],
+        ['aparecer no Google', 0], ['divulgar a agenda', 0], ['site que você atualiza', 0], ['vender show', 0],
+        ['publicar fotos', 0], ['app no celular', 0], ['avisar no WhatsApp', 0], ['tema escuro', 0],
         ['acessível', 0], ['relatório do mês', 0]
     ];
     var nuvem = document.createElement('div');

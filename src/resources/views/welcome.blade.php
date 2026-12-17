@@ -16,7 +16,7 @@
 --}}
 @extends('layouts.site')
 
-@section('titulo', 'UrbisDev — Software que resolve problemas reais')
+@section('titulo', 'UrbisDev — Sites e sistemas para o seu negócio')
 @section('descricao', 'Sites com painel próprio e sistemas de gestão para imobiliárias, clínicas, sindicatos, oficinas e artistas — do primeiro esboço ao app no celular.')
 
 @push('head')

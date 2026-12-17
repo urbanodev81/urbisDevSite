@@ -60,5 +60,5 @@ it('deixa tag e mês fora do sitemap e diz a data do texto', function () {
 });
 
 it('não duplica a marca no título de quem já a traz', function () {
-    expect($this->get('/')->getContent())->toContain('<title>UrbisDev — Software que resolve problemas reais</title>');
+    expect($this->get('/')->getContent())->toContain('<title>UrbisDev — Sites e sistemas para o seu negócio</title>');
 });

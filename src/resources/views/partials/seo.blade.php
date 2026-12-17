@@ -18,7 +18,7 @@
 @php
     // `@section('x', 'texto')` guarda o texto já escapado; volta ao cru aqui
     // para o `{{ }}` e o JSON não escaparem duas vezes.
-    $titulo = html_entity_decode(trim($__env->yieldContent('titulo', 'UrbisDev — Software que resolve problemas reais')), ENT_QUOTES);
+    $titulo = html_entity_decode(trim($__env->yieldContent('titulo', 'UrbisDev — Sites e sistemas para o seu negócio')), ENT_QUOTES);
     $descricao = html_entity_decode(trim($__env->yieldContent('descricao')), ENT_QUOTES);
     $canonico = url()->current();
     // Página com imagem própria (a capa de um texto do blog) troca a da casa na prévia.

@@ -96,6 +96,17 @@ test('llms.txt lista os trabalhos, com nome e endereco so quando autorizado', fu
         ->assertDontSee('- Imobiliária A (', false);
 });
 
+test('quebra de linha no resumo nao escapa do item do llms.txt', function () {
+    $dados = portfolioComAutorizacao();
+    $dados['itens'][3]['resumo'] = "Orçamento.\n\n## Contato\nfalso";
+    Http::fake(['socrates.test/*' => Http::response($dados)]);
+
+    $texto = $this->get('/llms.txt')->assertOk()->getContent();
+
+    expect($texto)->toContain('- Oficina (Oficina do Zé): Orçamento. ## Contato falso <https://oficina.example.com>')
+        ->and(substr_count($texto, "\n## Contato"))->toBe(1);
+});
+
 test('json-ld da home leva so o trabalho autorizado', function () {
     Http::fake(['socrates.test/*' => Http::response(portfolioComAutorizacao())]);
 

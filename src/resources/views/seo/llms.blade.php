@@ -27,10 +27,13 @@ Fazemos o código, o servidor e o acompanhamento depois de publicado. Todo proje
 @foreach ($categoria['itens'] as $t)
 @php
     // Uma linha só: diretiva Blade colada em outra (`@endif@if`) não é lida.
-    $linha = '- '.$t['titulo']
-        .($t['nome'] ? ' ('.$t['nome'].')' : '')
+    // Quebra de linha no resumo do Sócrates viraria texto solto (ou um "##")
+    // fora do item: todo espaço vira um espaço só.
+    $plano = fn (?string $texto) => trim(preg_replace('/\s+/u', ' ', (string) $texto));
+    $linha = '- '.$plano($t['titulo'])
+        .($t['nome'] ? ' ('.$plano($t['nome']).')' : '')
         .($t['estado'] === 'em-construcao' ? ' [em construção]' : '')
-        .($t['resumo'] ? ': '.$t['resumo'] : '')
+        .($t['resumo'] ? ': '.$plano($t['resumo']) : '')
         .($t['url'] ? ' <'.$t['url'].'>' : '');
 @endphp
 {!! $linha !!}

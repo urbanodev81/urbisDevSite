@@ -420,6 +420,36 @@ container de pé (aqui o fluxo normal é subir só pra checar o site), e
 sessão precisar de navegação semântica pesada, o padrão dos 5 repos
 Laravel está em `../socrates/docs/PADROES.md` § "Servidores MCP".
 
+### O MCP do painel (desde 18/12/2026) — o site SERVE um MCP
+
+Diferente do de cima (MCP que a sessão usa para programar): este é o próprio
+site expondo o painel para o Claude do Ricardo, **só leitura**. Molde: o do
+Sócrates (`../socrates/docs/decisoes/0007-mcp-pela-aplicacao.md`).
+
+- **Só local, pelo ssh** (decisão dele, seletor de 18/12): `routes/ai.php` tem
+  `Mcp::local` e **nenhum `Mcp::web`** — não há endpoint na internet. Quem tem
+  a chave da VPS já tem o banco; o e-mail só diz em nome de quem as permissões
+  valem. Conta inexistente ou desativada: o comando não sobe.
+- **Por que aqui e não pelo Sócrates** (o ADR 0007 manda satélite ser lido
+  pelo Sócrates): o urbisdev não é satélite e o Sócrates não tem estes dados;
+  repassar exigiria API nova aqui + token entre os dois, mais superfície que
+  um comando local.
+- **Ferramentas** (`app/Mcp/Tools`, base `FerramentaDoPainel`): cada uma exige a
+  permissão da tela equivalente e quem não a tem nem a vê.
+  `contatos-listar` e `contato-detalhe` (`leads.ver`; e-mail e telefone só com
+  `com_contatos`), `visitas` (`visitas.ver`), `site-conteudo` (serviços, banner,
+  perguntas com o oculto marcado + trabalhos do Sócrates; `configuracoes.gerenciar`),
+  `blog-textos` e `blog-comentarios` (`blog.gerenciar`). Financeiro, contas e
+  auditoria ficaram fora de propósito.
+- **Rastro:** cada chamada vai para o log (`mcp.ferramenta`: quem, qual,
+  argumentos). A tabela `auditorias` é de alteração, não de leitura.
+- **Escrita** entra ação por ação, por decisão dele, cada uma com teste.
+- **Ligar no Claude Code** (`~/.claude.json`, não se commita), entrada `urbisdev-prod`:
+  `ssh -o BatchMode=yes urbisdev-vps docker exec -i -u www-data urbisdev-site php artisan urbisdev:mcp <e-mail>`.
+  O `-u www-data` é obrigatório (root cria cache com dono root e o painel dá 500).
+- **Sem IA:** o painel em `/painel` é o caminho completo; nada aqui mostra o
+  que a tela não mostra. Teste: `tests/Feature/McpDoPainelTest.php`.
+
 ## Referências
 
 - `README.md` — stack e estrutura de pastas.

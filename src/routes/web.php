@@ -100,9 +100,10 @@ Route::get('/sitemap.xml', fn (PaginasPublicas $paginas) => response()
 
 // Para assistentes de IA (a convenção de llmstxt.org): quem é a casa, o que
 // faz e onde está cada coisa, em texto corrido. Mesmo conteúdo do JSON-LD do
-// `partials/seo`, sem nome de produto nem de cliente.
-Route::get('/llms.txt', fn (PaginasPublicas $paginas) => response()
-    ->view('seo.llms', ['paginas' => $paginas->todas()])
+// `partials/seo`. Os trabalhos (18/12/2026, F5 do em-voo da vitrine) são os
+// mesmos de /trabalhos: nome e endereço do cliente só com a autorização dele.
+Route::get('/llms.txt', fn (PaginasPublicas $paginas, Portfolio $portfolio) => response()
+    ->view('seo.llms', ['paginas' => $paginas->todas(), 'trabalhos' => $portfolio->porCategoria()])
     ->header('Content-Type', 'text/plain; charset=UTF-8'))->name('site.llms');
 
 // `throttle` não é sobre o duplo clique (isso é assunto do

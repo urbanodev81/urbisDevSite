@@ -14,6 +14,8 @@ lançou. Não crie número de versão nem date release por conta própria.
 
 ## [Não lançado]
 
+- **Adicionado — os trabalhos chegam aos assistentes de IA.** O `/llms.txt` (o resumo do site para ChatGPT, Claude e afins) passa a listar os trabalhos, os mesmos de `/trabalhos`; nome e endereço do cliente só quando ele autorizou no Sócrates. Na home e em `/trabalhos`, os dados estruturados que buscador e assistente leem ganham a lista dos trabalhos autorizados, como obras da UrbisDev.
+
 ### Adicionado
 - **Suporte e manutenção em "O que fazemos"** (27/11/2026). Quinto cartão da
   home, para empresas que atendem chamados (TI, manutenção predial,

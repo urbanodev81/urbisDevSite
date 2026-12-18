@@ -10,7 +10,8 @@
       (`BreadcrumbList`). É o que buscador e assistente de IA leem para
       responder "quem faz site com painel para imobiliária" sem adivinhar.
       Sem nome de produto e sem cliente (decisão de 18/10/2026), menos o USI,
-      lançado e com endereço público (30/10/2026).
+      lançado e com endereço público (30/10/2026), e os trabalhos cujo cliente
+      autorizou no Sócrates (18/12/2026), na home e em /trabalhos.
 
     A versão em texto corrido para assistentes de IA mora em `/llms.txt`
     (routes/web.php), e a lista de páginas em `/sitemap.xml`.
@@ -72,6 +73,26 @@
         $trilha[] = [\Illuminate\Support\Str::before($titulo, ' — '), $canonico];
         $grafo[] = ['@type' => 'BreadcrumbList', 'itemListElement' => collect($trilha)
             ->map(fn ($passo, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $passo[0], 'item' => $passo[1]])->all()];
+    }
+
+    // Trabalhos (18/12/2026, F5 do em-voo da vitrine): na home e em /trabalhos,
+    // os que o cliente autorizou (só eles chegam com nome E endereço), como
+    // obra da casa. O resto fica só no texto da página, sem nome.
+    if (request()->is('/', 'trabalhos')) {
+        $obras = collect(app(\App\Support\Portfolio::class)->dados()['itens'])
+            ->filter(fn (array $i) => $i['nome'] && $i['url'])
+            ->map(fn (array $i) => array_filter([
+                '@type' => 'WebSite',
+                'name' => $i['nome'],
+                'url' => $i['url'],
+                'description' => $i['resumo'] ?: $i['titulo'],
+                'creator' => ['@id' => $raiz.'/#organizacao'],
+            ]))
+            ->values();
+        if ($obras->isNotEmpty()) {
+            $grafo[] = ['@type' => 'ItemList', 'name' => 'Trabalhos da UrbisDev', 'itemListElement' => $obras
+                ->map(fn ($obra, $n) => ['@type' => 'ListItem', 'position' => $n + 1, 'item' => $obra])->all()];
+        }
     }
 
     // Auditoria SEO/GEO de 06/11/2026. Tag e mês do blog são listas de títulos

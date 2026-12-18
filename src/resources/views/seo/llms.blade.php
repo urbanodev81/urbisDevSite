@@ -18,6 +18,28 @@ Fazemos o código, o servidor e o acompanhamento depois de publicado. Todo proje
 @endforeach
 
 @endif
+@if ($trabalhos)
+## Trabalhos
+
+@foreach ($trabalhos as $categoria)
+### {!! $categoria['nome'] !!}
+
+@foreach ($categoria['itens'] as $t)
+@php
+    // Uma linha só: diretiva Blade colada em outra (`@endif@if`) não é lida.
+    $linha = '- '.$t['titulo']
+        .($t['nome'] ? ' ('.$t['nome'].')' : '')
+        .($t['estado'] === 'em-construcao' ? ' [em construção]' : '')
+        .($t['resumo'] ? ': '.$t['resumo'] : '')
+        .($t['url'] ? ' <'.$t['url'].'>' : '');
+@endphp
+{!! $linha !!}
+@endforeach
+
+@endforeach
+Mais em {{ url('/trabalhos') }}.
+
+@endif
 ## Contato
 
 - E-mail: {{ $site('contato.email') }}

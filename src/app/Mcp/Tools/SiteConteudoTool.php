@@ -69,6 +69,9 @@ class SiteConteudoTool extends FerramentaDoPainel
             ->map(fn (Pergunta $p) => ['no_site' => (bool) $p->ativo, 'pergunta' => $p->pergunta, 'explicacao' => $p->explicacao])
             ->all();
 
+        // `Portfolio` é singleton e guarda a 1ª leitura; o stdio vive a sessão
+        // inteira, então cada pergunta pede uma instância nova (o cache de 30 min vale).
+        app()->forgetInstance(Portfolio::class);
         $portfolio = app(Portfolio::class)->dados();
         $categorias = array_column($portfolio['categorias'], 'nome', 'chave');
 
@@ -77,13 +80,14 @@ class SiteConteudoTool extends FerramentaDoPainel
             'banner' => $banner,
             'perguntas' => $perguntas,
             'trabalhos' => array_map(fn (array $i) => array_filter([
-                'categoria' => $categorias[$i['categoria']] ?? $i['categoria'],
-                'titulo' => $i['titulo'],
-                'resumo' => $i['resumo'],
-                'estado' => $i['estado'],
-                'destaque_na_home' => $i['destaque'],
-                'cliente' => $i['nome'],
-                'url' => $i['url'],
+                'categoria' => $categorias[$i['categoria'] ?? ''] ?? ($i['categoria'] ?? null),
+                'titulo' => $i['titulo'] ?? null,
+                'resumo' => $i['resumo'] ?? null,
+                'estado' => $i['estado'] ?? null,
+                // A cópia guardada antes de 18/12 não tem `destaque` (ver `Portfolio::paraHome`).
+                'destaque_na_home' => $i['destaque'] ?? false,
+                'cliente' => $i['nome'] ?? null,
+                'url' => $i['url'] ?? null,
             ], fn ($v) => $v !== null && $v !== ''), $portfolio['itens']),
             'onde_mudar' => [
                 'servicos' => route('painel.servicos.index'),

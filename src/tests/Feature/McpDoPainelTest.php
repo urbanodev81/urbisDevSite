@@ -75,6 +75,34 @@ it('o administrador vê as seis; a redação, o que a tela dela mostra; conta de
     PainelServer::actingAs($desativada)->tool(ContatosListarTool::class)->assertHasErrors();
 });
 
+it('desativar a conta ou tirar o perfil vale na hora, com a sessão aberta', function () {
+    $conta = contaDoMcp(Perfis::ADMINISTRADOR);
+    $sessao = PainelServer::actingAs($conta);
+    $sessao->tool(ContatosListarTool::class)->assertHasNoErrors();
+
+    User::whereKey($conta->id)->update(['ativo' => false]);
+    $sessao->tool(ContatosListarTool::class)->assertHasErrors();
+
+    User::whereKey($conta->id)->update(['ativo' => true]);
+    User::find($conta->id)->syncRoles([Perfis::REDACAO]);
+    $sessao->tool(SiteConteudoTool::class)->assertHasErrors();
+});
+
+it('uma cópia antiga do portfólio, sem as chaves novas, não derruba o conteúdo do site', function () {
+    $antiga = new class extends App\Support\Portfolio
+    {
+        public function dados(): array
+        {
+            return ['categorias' => [['chave' => 'site', 'nome' => 'Sites']], 'itens' => [['categoria' => 'site', 'titulo' => 'Trabalho antigo']]];
+        }
+    };
+    app()->bind(App\Support\Portfolio::class, fn () => $antiga);
+
+    PainelServer::actingAs(contaDoMcp(Perfis::ADMINISTRADOR))->tool(SiteConteudoTool::class)
+        ->assertHasNoErrors()
+        ->assertSee(['"titulo":"Trabalho antigo"', '"destaque_na_home":false']);
+});
+
 it('a fila de contatos é a da tela: só os novos, o mais antigo primeiro, sem e-mail nem telefone', function () {
     $admin = contaDoMcp(Perfis::ADMINISTRADOR);
     contatoDoMcp(['nome' => 'Recente', 'created_at' => now()->subDay()]);

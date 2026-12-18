@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Base das ferramentas do painel: cada uma diz qual permissão da tela ela
@@ -48,9 +49,21 @@ abstract class FerramentaDoPainel extends Tool
         return $this->consultar($request);
     }
 
+    /**
+     * O processo do stdio vive a sessão inteira do Claude: a conta e as
+     * permissões são relidas a cada pergunta, para que desativar a conta ou
+     * tirar um perfil no painel valha já, e não só na próxima sessão.
+     */
     private function pode(mixed $user): bool
     {
-        return $user instanceof User && $user->ativo && $user->can($this->permissao());
+        if (! $user instanceof User) {
+            return false;
+        }
+
+        app(PermissionRegistrar::class)->clearPermissionsCollection();
+        $atual = $user->fresh();
+
+        return $atual !== null && $atual->ativo && $atual->can($this->permissao());
     }
 
 }

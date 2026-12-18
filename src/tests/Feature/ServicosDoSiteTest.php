@@ -11,7 +11,7 @@ use Database\Seeders\PerfisESeguranca;
 
 /**
  * Serviços de "O que fazemos" (bloco 4b da 246, 06/11/2026). O que se prova:
- * a migration semeia os 5 de sempre (os 4 de 06/11 e a central de chamados de
+ * a migration semeia os 6 de sempre (os 4 de 06/11, o sob medida de 18/12 e a central de chamados de
  * 27/11, que a migration própria acrescenta só onde falta); o que se grava aparece na home, no
  * `OfferCatalog` do JSON-LD e no `llms.txt`; oculto some dos três; a ordem
  * muda; ícone, cor e link fora da regra são recusados; só o administrador
@@ -54,10 +54,11 @@ function servicoValido(array $troca = []): array
     ];
 }
 
-it('a migration semeia os 5 cartões de sempre, na ordem', function () {
+it('a migration semeia os 6 cartões de sempre, na ordem', function () {
     expect(Servico::orderBy('ordem')->pluck('titulo')->all())->toBe(array_column(ServicosDoSite::PADRAO, 'titulo'));
 
     $this->get('/')->assertOk()->assertSeeInOrder([
+        'Frente · <b>Sob medida</b>', 'Sistema sob medida para a sua empresa', 'Conte o que você precisa&nbsp;&rarr;',
         'Frente · <b>Imobiliário</b>', 'Imobiliárias', 'Conhecer o USI&nbsp;&rarr;',
         'Sites que você mesmo atualiza', 'Clínicas de terapia', 'Sindicatos e associações',
         'Frente · <b>Atendimento</b>', 'Suporte e manutenção', 'Ver a demonstração&nbsp;&rarr;',
@@ -96,13 +97,13 @@ it('o administrador adiciona, e o serviço aparece na home, no JSON-LD e no llms
     $admin = contaDosServicos(Perfis::ADMINISTRADOR);
 
     $this->actingAs($admin)->get('/painel/site/servicos')->assertOk()
-        ->assertInertia(fn ($p) => $p->component('Painel/Servicos/Index')->has('servicos', 5)->has('icones'));
+        ->assertInertia(fn ($p) => $p->component('Painel/Servicos/Index')->has('servicos', 6)->has('icones'));
 
     $this->actingAs($admin)->post('/painel/site/servicos', servicoValido(['texto' => "Loja d'água <b>forte</b>."]))
         ->assertRedirect()->assertSessionHasNoErrors();
 
     $novo = Servico::where('titulo', 'Lojas virtuais')->firstOrFail();
-    expect($novo->ordem)->toBe(6)->and($novo->link_url)->toBeNull();
+    expect($novo->ordem)->toBe(7)->and($novo->link_url)->toBeNull();
 
     $this->get('/')->assertSee('Frente · <b>Comércio</b>', false)
         ->assertSee('Loja d&#039;água &lt;b&gt;forte&lt;/b&gt;.', false)
@@ -139,10 +140,11 @@ it('subir e descer trocam a posição com o vizinho', function () {
     $sites = Servico::where('titulo', 'Sites que você mesmo atualiza')->firstOrFail();
 
     $this->actingAs($admin)->post("/painel/site/servicos/{$sites->id}/mover", ['direcao' => 'subir'])->assertRedirect();
-    expect(Servico::orderBy('ordem')->pluck('titulo')->take(2)->all())->toBe(['Sites que você mesmo atualiza', 'Imobiliárias']);
+    expect(Servico::orderBy('ordem')->pluck('titulo')->take(3)->all())->toBe(['Sistema sob medida para a sua empresa', 'Sites que você mesmo atualiza', 'Imobiliárias']);
     $this->get('/')->assertSeeInOrder(['Sites que você mesmo atualiza', 'Imobiliárias']);
 
-    // O primeiro não sobe mais; nada muda.
+    // Mais uma e vira o primeiro; daí não sobe mais, nada muda.
+    $this->actingAs($admin)->post("/painel/site/servicos/{$sites->id}/mover", ['direcao' => 'subir'])->assertRedirect();
     $this->actingAs($admin)->post("/painel/site/servicos/{$sites->id}/mover", ['direcao' => 'subir'])->assertRedirect();
     expect(Servico::orderBy('ordem')->value('titulo'))->toBe('Sites que você mesmo atualiza');
 
@@ -164,7 +166,7 @@ it('recusa ícone, cor e selo fora da lista, e link sem https', function () {
     $this->actingAs($admin)->post('/painel/site/servicos', servicoValido(['link_url' => 'https://exemplo.com']))
         ->assertSessionHasErrors('link_rotulo');
 
-    expect(Servico::count())->toBe(5);
+    expect(Servico::count())->toBe(6);
 });
 
 it('remove de vez, e a trilha guarda', function () {
@@ -173,7 +175,7 @@ it('remove de vez, e a trilha guarda', function () {
 
     $this->actingAs($admin)->delete("/painel/site/servicos/{$ssb->id}")->assertRedirect();
 
-    expect(Servico::count())->toBe(4)
+    expect(Servico::count())->toBe(5)
         ->and(Auditoria::where('auditavel_type', Servico::class)->where('evento', 'removido')->count())->toBe(1);
     $this->get('/')->assertDontSee('Sindicatos e associações');
 });
@@ -189,7 +191,7 @@ it('a redação não abre nem grava serviços', function () {
     $this->actingAs($redacao)->delete("/painel/site/servicos/{$um->id}")->assertForbidden();
 });
 
-it('com o banco fora, a home mostra os 5 de sempre', function () {
+it('com o banco fora, a home mostra os 6 de sempre', function () {
     Servico::where('titulo', 'Imobiliárias')->update(['titulo' => 'Título só do banco']);
     ServicosDoSite::esquecer();
 
@@ -205,4 +207,22 @@ it('com o banco fora, a home mostra os 5 de sempre', function () {
     } finally {
         config(['database.default' => 'pgsql']);
     }
+});
+
+it('a migration do sob medida põe o cartão na frente, só onde falta, sem mexer na ordem dos outros', function () {
+    $migration = require database_path('migrations/2026_12_18_100000_semeia_sistema_sob_medida.php');
+    $titulo = ServicosDoSite::SOB_MEDIDA['titulo'];
+
+    // Banco novo: a semente já trouxe o cartão, e a migration não duplica.
+    $migration->up();
+    expect(Servico::where('titulo', $titulo)->count())->toBe(1);
+
+    // Prod de antes de 18/12: tabela sem o cartão, com a ordem mexida pela tela.
+    Servico::where('titulo', $titulo)->delete();
+    Servico::where('titulo', 'Imobiliárias')->update(['ordem' => 9]);
+    $antes = Servico::orderBy('ordem')->pluck('titulo')->all();
+    $migration->up();
+
+    expect(Servico::orderBy('ordem')->pluck('titulo')->all())->toBe([$titulo, ...$antes])
+        ->and(Servico::where('titulo', $titulo)->sole()->ativo)->toBeTrue();
 });

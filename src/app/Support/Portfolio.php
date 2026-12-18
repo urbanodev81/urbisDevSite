@@ -63,6 +63,30 @@ class Portfolio
         return $saida;
     }
 
+    /**
+     * O que a home mostra (18/12/2026, em-voo `urbisdev-vitrine-e-portfolio.md`, F3).
+     *
+     * Com algum trabalho marcado "destaque na home" no Sócrates, só os
+     * destacados, na ordem de lá, cada um com a etiqueta da sua categoria. Sem
+     * nenhum, o de antes: o primeiro de cada categoria. /trabalhos não muda.
+     *
+     * @return array<int, array{chave: string, nome: string, descricao: string, itens: array<int, array>}>
+     */
+    public function paraHome(): array
+    {
+        $dados = $this->dados();
+        // Cópia guardada antes de 18/12 não tem a chave: conta como sem destaque.
+        $destaques = array_values(array_filter($dados['itens'], fn (array $i) => ($i['destaque'] ?? false) === true));
+
+        if ($destaques === []) {
+            return $this->porCategoria();
+        }
+
+        $categorias = array_column($dados['categorias'], null, 'chave');
+
+        return array_map(fn (array $i) => $categorias[$i['categoria']] + ['itens' => [$i]], $destaques);
+    }
+
     /** Onde a cópia de uma captura mora no disco, ou null se o nome não é dos nossos. */
     public static function caminhoDaCaptura(string $arquivo): ?string
     {
@@ -141,6 +165,7 @@ class Portfolio
                 'titulo' => Str::limit(trim($i['titulo']), 120, ''),
                 'resumo' => is_string($i['resumo'] ?? null) ? Str::limit(trim($i['resumo']), 300, '') : null,
                 'estado' => ($i['estado'] ?? null) === 'em-construcao' ? 'em-construcao' : 'no-ar',
+                'destaque' => ($i['destaque'] ?? false) === true,
                 'nome' => is_string($i['nome'] ?? null) && trim($i['nome']) !== '' ? Str::limit(trim($i['nome']), 80, '') : null,
                 'url' => $endereco,
                 'captura' => is_string($i['captura'] ?? null) ? $this->copiarCaptura($i['captura'], $url) : null,

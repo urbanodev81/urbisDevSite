@@ -44,7 +44,7 @@ Route::get('/', function () {
 
     return view('welcome', [
         'demos' => config('demonstracoes'),
-        'trabalhos' => app(Portfolio::class)->porCategoria(),
+        'trabalhos' => app(Portfolio::class)->paraHome(),
         // O mesmo slug vai escondido no formulário: o painel mostra de onde o
         // contato veio (04/11/2026, bloco 2 da 246).
         'deDemo' => is_array($demo) ? preg_replace('/[^a-z0-9-]/', '', (string) request()->query('demo')) : null,

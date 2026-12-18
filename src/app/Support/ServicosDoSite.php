@@ -15,7 +15,7 @@ use Throwable;
  * no `welcome`, no `OfferCatalog` do `partials/seo` e no `seo/llms`. Agora as
  * três saídas leem `lista()`, e quem mexe é a tela Site › Serviços.
  *
- * **Banco fora → `PADRAO`** (os 4 de 06/11), sem guardar cache, para a próxima
+ * **Banco fora → `PADRAO`** (os 4 de 06/11, a central de 27/11 e o sob medida de 18/12), sem guardar cache, para a próxima
  * requisição tentar de novo. O site público não cai porque o Postgres caiu
  * (`SitePublicoSemBancoTest`). Tabela sem nenhum serviço ativo é escolha de
  * quem editou: a seção some da home e o catálogo some do JSON-LD.
@@ -66,6 +66,7 @@ final class ServicosDoSite
      * @var list<array<string, string|null>>
      */
     public const PADRAO = [
+        self::SOB_MEDIDA,
         [
             'titulo' => 'Imobiliárias', 'frente' => 'Imobiliário', 'icone' => 'predio', 'cor' => 'roxo', 'situacao' => 'no_ar',
             'texto' => 'O USI é o nosso sistema imobiliário: site com busca de imóveis, fichas de lançamento e blog, e a gestão por trás, com cadastro do acervo, contatos dos interessados e a sua marca em tudo.',
@@ -91,6 +92,19 @@ final class ServicosDoSite
             'nome_no_catalogo' => 'Sistema para sindicatos e associações',
         ],
         self::CENTRAL_DE_CHAMADOS,
+    ];
+
+    /**
+     * O cartão de 18/12/2026, o PRIMEIRO da fila: o site passava a impressão de
+     * ser só de imobiliária (crítica de quem viu a home em 17/12). A migration
+     * `semeia_sistema_sob_medida` o põe na frente onde a tabela já existia.
+     * Fala a língua de quem compra; nada de preço nem de promessa de Google.
+     */
+    public const SOB_MEDIDA = [
+        'titulo' => 'Sistema sob medida para a sua empresa', 'frente' => 'Sob medida', 'icone' => 'grafico', 'cor' => 'ambar', 'situacao' => 'no_ar',
+        'texto' => 'Para a empresa que precisa de um sistema do seu jeito: vistorias, obras, pedidos, agenda, estoque ou atendimento. Fazemos o site, o sistema e o app que se instala no celular, e cuidamos dele depois de pronto.',
+        'link_url' => 'https://urbisdev.tech/#contato', 'link_rotulo' => 'Conte o que você precisa',
+        'nome_no_catalogo' => 'Sistema web sob medida para empresas',
     ];
 
     /** O 5º cartão, de 27/11/2026: a migration `semeia_central_de_chamados` o acrescenta onde a tabela já existia. */

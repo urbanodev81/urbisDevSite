@@ -15,14 +15,14 @@ use UrbanoDev\Midia\Models\Midia;
 
 /**
  * Banner de lançamentos (bloco 4c da 246, 06/11/2026). O que se prova: a
- * migration semeia os 2 slides de sempre e a home sai igual; o que se grava
+ * migration semeia os 4 slides de sempre (18/12) e a home abre pelo sob medida; o que se grava
  * (com a imagem recortada em 1200×750 pelo pacote urbanodev/midia) aparece
  * na home; trocar e remover soltam o uso da imagem anterior sem apagar nada
  * (a faxina do pacote é quem põe na quarentena, 255) e nunca mexem nas
  * capturas de `public/lancamentos/`;
  * oculto some; nenhum ativo tira o banner; link e imagem fora da regra são
  * recusados; só o administrador mexe; tudo vai para a trilha; banco fora
- * mostra os 2 de sempre.
+ * mostra os 4 de sempre.
  */
 beforeEach(function () {
     $this->seed(PerfisESeguranca::class);
@@ -67,30 +67,55 @@ function imagemDoBanner(string $perfil = 'lancamento', int $largura = 1600, int 
     return app(GuardarImagem::class)(UploadedFile::fake()->image('captura.png', $largura, $altura), perfil: $perfil);
 }
 
-it('a migration semeia os 2 slides de sempre, e a home sai como antes', function () {
+it('a migration semeia os 4 slides de sempre, e a home abre pelo sob medida', function () {
     expect(Lancamento::orderBy('ordem')->pluck('titulo')->all())->toBe(array_column(LancamentosDoSite::PADRAO, 'titulo'));
 
     $this->get('/')->assertOk()->assertSeeInOrder([
         'id="lancamentos"',
+        'Sob medida · Para a sua empresa', 'O sistema que a sua empresa precisa, do jeito dela.', 'src="/lancamentos/sob-medida.jpg"',
         'Nosso produto · No ar', 'USI, a plataforma da UrbisDev para imobiliárias.', 'href="https://usi.urbisdev.tech/planos"',
         '30 dias grátis, sem cartão de crédito.', 'src="/lancamentos/usi.jpg"',
-        'Imóveis Jacob, um site feito com o USI.', 'src="/lancamentos/imoveis-jacob.jpg"',
+        'WJ Mecânica, o site e o painel de uma oficina.', 'href="https://wjmecanico.com.br"', 'src="/lancamentos/wj-mecanica.jpg"',
+        'Garden Negócios Imobiliários, um site feito com o USI.', 'src="/lancamentos/garden.jpg"',
         'class="lanc-controles"',
     ], false);
+    $this->get('/')->assertDontSee('Imóveis Jacob');
+});
+
+it('a migration de 18/12 leva a prod antiga aos 4 slides, sem apagar o Jacob e sem desfazer a ordem da tela', function () {
+    $migration = require database_path('migrations/2026_12_18_110000_lancamentos_sob_medida_wj_garden.php');
+
+    // Banco novo: já nasce com os 4, e a migration não duplica nada.
+    $migration->up();
+    expect(Lancamento::count())->toBe(4);
+
+    // Prod de antes de 18/12: só USI e Jacob.
+    Lancamento::query()->delete();
+    $agora = now();
+    foreach ([LancamentosDoSite::USI, LancamentosDoSite::JACOB] as $i => $slide) {
+        \Illuminate\Support\Facades\DB::table('lancamentos')->insert([...$slide, 'ordem' => $i + 1, 'ativo' => true, 'created_at' => $agora, 'updated_at' => $agora]);
+    }
+    $migration->up();
+
+    expect(Lancamento::orderBy('ordem')->pluck('titulo')->all())->toBe([
+        LancamentosDoSite::SOB_MEDIDA['titulo'], LancamentosDoSite::USI['titulo'], LancamentosDoSite::JACOB['titulo'],
+        LancamentosDoSite::WJ['titulo'], LancamentosDoSite::GARDEN['titulo'],
+    ])->and(Lancamento::where('titulo', LancamentosDoSite::JACOB['titulo'])->sole()->ativo)->toBeFalse()
+        ->and(Lancamento::where('ativo', true)->count())->toBe(4);
 });
 
 it('o administrador adiciona com imagem, e o slide aparece na home recortado em 1200×750', function () {
     $admin = contaDosLancamentos(Perfis::ADMINISTRADOR);
 
     $this->actingAs($admin)->get('/painel/site/lancamentos')->assertOk()
-        ->assertInertia(fn ($p) => $p->component('Painel/Lancamentos/Index')->has('lancamentos', 2)
-            ->where('lancamentos.0.imagem_url', '/lancamentos/usi.jpg')->where('medida', [1200, 750]));
+        ->assertInertia(fn ($p) => $p->component('Painel/Lancamentos/Index')->has('lancamentos', 4)
+            ->where('lancamentos.1.imagem_url', '/lancamentos/usi.jpg')->where('medida', [1200, 750]));
 
     $this->actingAs($admin)->post('/painel/site/lancamentos', lancamentoValido(['texto' => "D'água <b>forte</b>."]))
         ->assertRedirect()->assertSessionHasNoErrors();
 
     $novo = Lancamento::where('titulo', 'Oficina Exemplo, um site com painel.')->firstOrFail();
-    expect($novo->ordem)->toBe(3)
+    expect($novo->ordem)->toBe(5)
         ->and($novo->secundario_url)->toBeNull()->and($novo->nota)->toBeNull()
         ->and($novo->imagem)->toStartWith('midias/')->toEndWith('.jpg')
         ->and($novo->usosDeMidia()->where('campo', 'imagem')->count())->toBe(1);
@@ -146,22 +171,22 @@ it('trocar a imagem de um slide semeado não apaga a captura de public/lancament
     expect($usi->fresh()->imagem)->toStartWith('midias/')
         ->and(file_exists(public_path('lancamentos/usi.jpg')))->toBeTrue();
 
-    $jacob = Lancamento::where('imagem', '/lancamentos/imoveis-jacob.jpg')->firstOrFail();
-    $jacob->delete();
-    expect(file_exists(public_path('lancamentos/imoveis-jacob.jpg')))->toBeTrue();
+    $garden = Lancamento::where('imagem', '/lancamentos/garden.jpg')->firstOrFail();
+    $garden->delete();
+    expect(file_exists(public_path('lancamentos/garden.jpg')))->toBeTrue();
 });
 
 it('ocultar não pede imagem nova, e o slide some da home', function () {
     $admin = contaDosLancamentos(Perfis::ADMINISTRADOR);
-    $jacob = Lancamento::where('titulo', 'like', 'Imóveis Jacob%')->firstOrFail();
+    $garden = Lancamento::where('titulo', 'like', 'Garden Negócios%')->firstOrFail();
 
-    $this->actingAs($admin)->put("/painel/site/lancamentos/{$jacob->id}", [
-        ...$jacob->only(['etiqueta', 'titulo', 'texto', 'url', 'chamada', 'secundario_url', 'secundario', 'nota']),
+    $this->actingAs($admin)->put("/painel/site/lancamentos/{$garden->id}", [
+        ...$garden->only(['etiqueta', 'titulo', 'texto', 'url', 'chamada', 'secundario_url', 'secundario', 'nota']),
         'ativo' => false,
     ])->assertSessionHasNoErrors();
 
-    expect($jacob->fresh()->imagem)->toBe('/lancamentos/imoveis-jacob.jpg');
-    $this->get('/')->assertDontSee('Imóveis Jacob, um site feito com o USI.')->assertSee('USI, a plataforma da UrbisDev');
+    expect($garden->fresh()->imagem)->toBe('/lancamentos/garden.jpg');
+    $this->get('/')->assertDontSee('Garden Negócios Imobiliários, um site feito com o USI.')->assertSee('USI, a plataforma da UrbisDev');
 });
 
 it('sem nenhum lançamento ativo, o banner some sem quebrar a página', function () {
@@ -173,12 +198,12 @@ it('sem nenhum lançamento ativo, o banner some sem quebrar a página', function
 
 it('subir e descer trocam a posição com o vizinho', function () {
     $admin = contaDosLancamentos(Perfis::ADMINISTRADOR);
-    $jacob = Lancamento::where('titulo', 'like', 'Imóveis Jacob%')->firstOrFail();
+    $garden = Lancamento::where('titulo', 'like', 'Garden Negócios%')->firstOrFail();
 
-    $this->actingAs($admin)->post("/painel/site/lancamentos/{$jacob->id}/mover", ['direcao' => 'subir'])->assertRedirect();
-    $this->get('/')->assertSeeInOrder(['Imóveis Jacob, um site feito com o USI.', 'USI, a plataforma da UrbisDev']);
+    $this->actingAs($admin)->post("/painel/site/lancamentos/{$garden->id}/mover", ['direcao' => 'subir'])->assertRedirect();
+    $this->get('/')->assertSeeInOrder(['Garden Negócios Imobiliários, um site feito com o USI.', 'WJ Mecânica, o site e o painel de uma oficina.']);
 
-    $this->actingAs($admin)->post("/painel/site/lancamentos/{$jacob->id}/mover", ['direcao' => 'para-o-lado'])
+    $this->actingAs($admin)->post("/painel/site/lancamentos/{$garden->id}/mover", ['direcao' => 'para-o-lado'])
         ->assertSessionHasErrors('direcao');
 });
 
@@ -206,7 +231,7 @@ it('recusa link sem https, segundo link sem texto e imagem pequena, fora do form
     $this->actingAs($admin)->postJson('/painel/midia/imagens', ['arquivo' => UploadedFile::fake()->createWithContent('x.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>'), 'perfil' => 'lancamento'])
         ->assertUnprocessable()->assertJsonValidationErrors('arquivo');
 
-    expect(Lancamento::count())->toBe(2);
+    expect(Lancamento::count())->toBe(4);
 });
 
 it('a redação não abre nem grava lançamentos', function () {
@@ -220,8 +245,8 @@ it('a redação não abre nem grava lançamentos', function () {
     $this->actingAs($redacao)->delete("/painel/site/lancamentos/{$um->id}")->assertForbidden();
 });
 
-it('com o banco fora, a home mostra os 2 slides de sempre', function () {
-    Lancamento::where('titulo', 'like', 'Imóveis Jacob%')->update(['titulo' => 'Título só do banco']);
+it('com o banco fora, a home mostra os 4 slides de sempre', function () {
+    Lancamento::where('titulo', 'like', 'WJ Mecânica%')->update(['titulo' => 'Título só do banco']);
     LancamentosDoSite::esquecer();
 
     config([
@@ -230,7 +255,7 @@ it('com o banco fora, a home mostra os 2 slides de sempre', function () {
     ]);
 
     try {
-        $this->get('/')->assertOk()->assertSee('Imóveis Jacob, um site feito com o USI.')->assertDontSee('Título só do banco')
+        $this->get('/')->assertOk()->assertSee('WJ Mecânica, o site e o painel de uma oficina.')->assertDontSee('Título só do banco')
             ->assertSee('src="/lancamentos/usi.jpg"', false);
     } finally {
         config(['database.default' => 'pgsql']);

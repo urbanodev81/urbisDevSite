@@ -312,9 +312,10 @@
         </section>
         @endif
 
-        {{-- Tipos de site: um trabalho de cada categoria do portfólio, que vem do
-             Sócrates (App\Support\Portfolio). Sem nenhum marcado lá, a seção
-             não existe. A lista inteira mora em /trabalhos. --}}
+        {{-- Trabalhos, do Sócrates (App\Support\Portfolio::paraHome): os marcados
+             "destaque na home" lá; sem nenhum, um de cada categoria. Sem nenhum
+             trabalho no portfólio, a seção não existe. A lista inteira mora em
+             /trabalhos. --}}
         @if (! empty($trabalhos))
         <section id="trabalhos">
             <div class="container">

@@ -299,6 +299,12 @@ outra que não vence) e copia as capturas para `storage/app/private/portfolio`.
 Com o Sócrates fora, o site mostra a última cópia; sem cópia nenhuma, ou sem
 `PORTFOLIO_URL` no `.env`, a seção, a página e o link simplesmente não existem.
 Continua sem banco. Texto de trabalho não se edita aqui: edita-se lá.
+**Vídeos (desde 19/12/2026)** vêm na mesma resposta, em `videos`: só o id do
+YouTube, conferido por regex (`Portfolio::ID_DO_YOUTUBE`), e a capa pelo mesmo
+`copiarCaptura`. O cartão (`partials/video-cartao`) é um link para o YouTube
+que o script (com nonce, `@pushOnce`) troca pelo iframe `youtube-nocookie` no
+clique: nada do YouTube carrega antes disso. Home = só os de `destaque`. Cópia
+antiga do cache, sem `videos`, conta como nenhum.
 
 **A CSP barra (desde 31/10/2026, pendência 136; medida em report-only desde
 18/10).** O `SecurityHeaders` manda `Content-Security-Policy` com um nonce

@@ -43,6 +43,24 @@ Fazemos o código, o servidor e o acompanhamento depois de publicado. Todo proje
 Mais em {{ url('/trabalhos') }}.
 
 @endif
+@if (! empty($videos))
+## Vídeos
+
+@foreach ($videos as $v)
+@php
+    // Mesma regra dos trabalhos: uma linha por vídeo, espaço vira um espaço só.
+    $plano = fn (?string $texto) => trim(preg_replace('/\s+/u', ' ', (string) $texto));
+    $linha = '- '.$plano($v['titulo'])
+        .($v['nome'] ? ' (para '.$plano($v['nome']).')' : '')
+        .($v['resumo'] ? ': '.$plano($v['resumo']) : '')
+        .' <'.\App\Support\Portfolio::linkDoVideo($v).'>';
+@endphp
+{!! $linha !!}
+@endforeach
+
+Mais em {{ url('/trabalhos#videos') }}.
+
+@endif
 ## Contato
 
 - E-mail: {{ $site('contato.email') }}

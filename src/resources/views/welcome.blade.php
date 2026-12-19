@@ -340,6 +340,26 @@
         </section>
         @endif
 
+        {{-- Vídeos com "destaque na home" no Sócrates (19/12/2026). Sem nenhum, a
+             seção não existe; todos ficam em /trabalhos#videos. --}}
+        @if (! empty($videos))
+        <section id="videos">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="eyebrow">Vídeos</span>
+                    <h2>Também fazemos vídeo.</h2>
+                    <p>Vídeos curtos para as redes e para o site do cliente. Clique para assistir aqui mesmo.</p>
+                </div>
+                <div class="videos reveal">
+                    @foreach ($videos as $video)
+                        @include('partials.video-cartao', ['video' => $video, 'nivel' => 'h3'])
+                    @endforeach
+                </div>
+                <p class="reveal" style="margin-top:28px"><a class="btn btn-ghost" href="{{ url('/trabalhos#videos') }}">Ver todos os vídeos</a></p>
+            </div>
+        </section>
+        @endif
+
         {{-- Demonstrações: as três primeiras de `config/demonstracoes.php`.
              A lista inteira mora em /demonstracoes. --}}
         <section id="demonstracoes">

@@ -28,7 +28,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[Title('O que está no site')]
 #[IsReadOnly]
 #[IsIdempotent]
-#[Description('O conteúdo editável da home: serviços ("O que fazemos"), slides do banner, perguntas frequentes — na ordem do site, com as linhas ocultas marcadas (no_site: false) — e os trabalhos do portfólio que vêm do Sócrates (destaque = aparece na home).')]
+#[Description('O conteúdo editável da home: serviços ("O que fazemos"), slides do banner, perguntas frequentes — na ordem do site, com as linhas ocultas marcadas (no_site: false) — e os trabalhos e vídeos do portfólio que vêm do Sócrates (destaque = aparece na home).')]
 class SiteConteudoTool extends FerramentaDoPainel
 {
     protected function permissao(): string
@@ -89,6 +89,15 @@ class SiteConteudoTool extends FerramentaDoPainel
                 'cliente' => $i['nome'] ?? null,
                 'url' => $i['url'] ?? null,
             ], fn ($v) => $v !== null && $v !== ''), $portfolio['itens']),
+            // Vídeos (19/12/2026): só de cliente que autorizou; a cópia de antes não tem a chave.
+            'videos' => array_map(fn (array $v) => array_filter([
+                'titulo' => $v['titulo'],
+                'resumo' => $v['resumo'],
+                'formato' => $v['formato'],
+                'destaque_na_home' => $v['destaque'],
+                'cliente' => $v['nome'],
+                'link' => Portfolio::linkDoVideo($v),
+            ], fn ($x) => $x !== null && $x !== ''), $portfolio['videos'] ?? []),
             'onde_mudar' => [
                 'servicos' => route('painel.servicos.index'),
                 'trabalhos' => 'No Sócrates, guia Portfólio de cada projeto.',

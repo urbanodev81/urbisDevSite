@@ -45,6 +45,8 @@ Route::get('/', function () {
     return view('welcome', [
         'demos' => config('demonstracoes'),
         'trabalhos' => app(Portfolio::class)->paraHome(),
+        // Só os vídeos com "destaque" no Sócrates (19/12/2026); sem nenhum, a seção não existe.
+        'videos' => app(Portfolio::class)->videosParaHome(),
         // O mesmo slug vai escondido no formulário: o painel mostra de onde o
         // contato veio (04/11/2026, bloco 2 da 246).
         'deDemo' => is_array($demo) ? preg_replace('/[^a-z0-9-]/', '', (string) request()->query('demo')) : null,
@@ -79,7 +81,7 @@ Route::get('/guias/{resto?}', function (?string $resto = null) {
 Route::get('/trabalhos', function (Portfolio $portfolio) {
     abort_unless($portfolio->temItens(), 404);
 
-    return view('trabalhos', ['categorias' => $portfolio->porCategoria()]);
+    return view('trabalhos', ['categorias' => $portfolio->porCategoria(), 'videos' => $portfolio->videos()]);
 })->name('site.trabalhos');
 
 // A cópia local das capturas. O nome é o que o Sócrates gerou (20 caracteres
@@ -103,7 +105,7 @@ Route::get('/sitemap.xml', fn (PaginasPublicas $paginas) => response()
 // `partials/seo`. Os trabalhos (18/12/2026, F5 do em-voo da vitrine) são os
 // mesmos de /trabalhos: nome e endereço do cliente só com a autorização dele.
 Route::get('/llms.txt', fn (PaginasPublicas $paginas, Portfolio $portfolio) => response()
-    ->view('seo.llms', ['paginas' => $paginas->todas(), 'trabalhos' => $portfolio->porCategoria()])
+    ->view('seo.llms', ['paginas' => $paginas->todas(), 'trabalhos' => $portfolio->porCategoria(), 'videos' => $portfolio->videos()])
     ->header('Content-Type', 'text/plain; charset=UTF-8'))->name('site.llms');
 
 // `throttle` não é sobre o duplo clique (isso é assunto do

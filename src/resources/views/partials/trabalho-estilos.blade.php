@@ -17,4 +17,17 @@
     .trabalho-corpo p { font-size: .96rem; line-height: 1.6; }
     .trabalho-visitar { margin-top: auto; padding-top: 8px; font-weight: 600; color: var(--accent); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; align-self: flex-start; }
     .trabalho-visitar:hover { text-decoration: underline; }
+    /* Vídeos (19/12/2026): em pé (Shorts) é o formato comum, então a grade é de colunas estreitas. */
+    .videos { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(220px, 280px)); }
+    .video { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; color: var(--fg-muted); }
+    .video[data-formato="horizontal"] { grid-column: span 2; }
+    @media (max-width: 520px) { .video[data-formato="horizontal"] { grid-column: auto; } }
+    .video-tela { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; background: var(--bg); border: 0; border-bottom: 1px solid var(--border); overflow: hidden; color: #fff; }
+    .video[data-formato="horizontal"] .video-tela { aspect-ratio: 16 / 9; }
+    /* A capa do YouTube é 4:3 com o vídeo no meio: o recorte pelo centro mostra só o vídeo. */
+    .video-tela img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+    .video-play { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .62); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+    .video-tela:hover .video-play, .video-tela:focus-visible .video-play { background: rgba(0, 0, 0, .82); box-shadow: 0 0 0 3px var(--accent); }
+    .video-tela:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+    .video .trabalho-tipo a { color: var(--accent); }
 </style>

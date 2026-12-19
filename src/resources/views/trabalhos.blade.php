@@ -6,7 +6,7 @@
 @extends('layouts.site')
 
 @section('titulo', 'Trabalhos — UrbisDev')
-@section('descricao', 'Sites e sistemas que a UrbisDev já fez, por tipo: o que está no ar e o que está em construção.')
+@section('descricao', 'Sites, sistemas e vídeos que a UrbisDev já fez, por tipo: o que está no ar e o que está em construção.')
 
 @push('estilos')
 @include('partials.demo-estilos')
@@ -33,16 +33,19 @@
         <div class="container">
             <span class="eyebrow">Trabalhos</span>
             <h1 id="trabalhos-titulo">O que já saiu daqui.</h1>
-            <p>Sites e sistemas feitos pela casa, separados por tipo. Onde o cliente ainda não autorizou o nome, mostramos só o que o trabalho é.</p>
+            <p>Sites, sistemas e vídeos feitos pela casa, separados por tipo. Onde o cliente ainda não autorizou o nome, mostramos só o que o trabalho é.</p>
         </div>
     </section>
 
-    @if (count($categorias) > 1)
+    @if (count($categorias) + ($videos ? 1 : 0) > 1)
         <nav class="trabalhos-filtro" aria-label="Tipos de trabalho">
             <ul class="container trabalhos-indice">
                 @foreach ($categorias as $categoria)
                     <li><a href="#{{ $categoria['chave'] }}">{{ $categoria['nome'] }}</a></li>
                 @endforeach
+                @if ($videos)
+                    <li><a href="#videos">Vídeos</a></li>
+                @endif
             </ul>
         </nav>
     @endif
@@ -61,6 +64,19 @@
                 </div>
             </section>
         @endforeach
+
+        {{-- Vídeos (19/12/2026): do mesmo portfólio do Sócrates, só de cliente que autorizou o nome. --}}
+        @if ($videos)
+            <section class="trabalhos-categoria" id="videos" aria-labelledby="titulo-videos">
+                <h2 id="titulo-videos">Vídeos</h2>
+                <p>Vídeos que fizemos para clientes, para as redes e para o site deles. Clique para assistir aqui mesmo.</p>
+                <div class="videos">
+                    @foreach ($videos as $video)
+                        @include('partials.video-cartao', ['video' => $video, 'nivel' => 'h3'])
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         <p class="trabalhos-fim"><a class="btn btn-primary" href="{{ url('/#contato') }}">Quero um assim</a></p>
     </div>

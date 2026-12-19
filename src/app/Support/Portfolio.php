@@ -22,6 +22,11 @@ use Throwable;
  * só é baixada do MESMO endereço do portfólio, com nome no formato que o
  * Sócrates gera. Quem responde em `PORTFOLIO_URL` não escolhe de onde o site
  * baixa arquivo.
+ *
+ * Os vídeos (19/12/2026, em-voo `urbisdev-videos-no-portfolio.md`) vêm na
+ * mesma resposta, em `videos`. Só o id do YouTube é aceito, e a página monta
+ * o endereço `youtube-nocookie` só quando o visitante clica. A capa segue o
+ * caminho da captura.
  */
 class Portfolio
 {
@@ -29,7 +34,9 @@ class Portfolio
 
     private const TETO_DA_CAPTURA = 2 * 1024 * 1024;
 
-    /** @var array{categorias: array<int, array>, itens: array<int, array>}|null */
+    public const ID_DO_YOUTUBE = '/^[A-Za-z0-9_-]{11}$/';
+
+    /** @var array{categorias: array<int, array>, itens: array<int, array>, videos?: array<int, array>}|null */
     private ?array $lido = null;
 
     /** @return array{categorias: array<int, array>, itens: array<int, array>} */
@@ -38,9 +45,34 @@ class Portfolio
         return $this->lido ??= $this->ler();
     }
 
+    /** Há o que mostrar em /trabalhos: trabalho ou vídeo. */
     public function temItens(): bool
     {
-        return $this->dados()['itens'] !== [];
+        return $this->dados()['itens'] !== [] || $this->videos() !== [];
+    }
+
+    /**
+     * Os vídeos, na ordem do Sócrates. Cópia guardada antes de 19/12 não tem a chave.
+     *
+     * @return array<int, array{youtube: string, formato: string, titulo: string, resumo: ?string, destaque: bool, nome: ?string, url: ?string, capa: ?string}>
+     */
+    public function videos(): array
+    {
+        return $this->dados()['videos'] ?? [];
+    }
+
+    /** Na home, só os marcados "destaque" no Sócrates; sem nenhum, a seção não existe. */
+    public function videosParaHome(): array
+    {
+        return array_values(array_filter($this->videos(), fn (array $v) => $v['destaque']));
+    }
+
+    /** O endereço do vídeo no YouTube, para quem abre fora do site ou sem JavaScript. */
+    public static function linkDoVideo(array $video): string
+    {
+        return $video['formato'] === 'vertical'
+            ? 'https://www.youtube.com/shorts/'.$video['youtube']
+            : 'https://www.youtube.com/watch?v='.$video['youtube'];
     }
 
     /**
@@ -95,7 +127,7 @@ class Portfolio
 
     private function ler(): array
     {
-        $vazio = ['categorias' => [], 'itens' => []];
+        $vazio = ['categorias' => [], 'itens' => [], 'videos' => []];
         $url = (string) config('portfolio.url');
 
         if ($url === '') {
@@ -172,7 +204,36 @@ class Portfolio
             ];
         }
 
-        return ['categorias' => array_values($categorias), 'itens' => $itens];
+        return ['categorias' => array_values($categorias), 'itens' => $itens, 'videos' => $this->conferirVideos($bruto['videos'] ?? [], $url)];
+    }
+
+    /** Os vídeos que vieram, conferidos; sem a chave (Sócrates de antes de 19/12), nenhum. */
+    private function conferirVideos(mixed $bruto, string $url): array
+    {
+        if (! is_array($bruto)) {
+            return [];
+        }
+
+        $videos = [];
+        foreach (array_slice($bruto, 0, 60) as $v) {
+            if (! is_array($v) || ! is_string($v['youtube'] ?? null) || ! preg_match(self::ID_DO_YOUTUBE, $v['youtube'])
+                || ! is_string($v['titulo'] ?? null) || trim($v['titulo']) === '') {
+                continue;
+            }
+
+            $videos[] = [
+                'youtube' => $v['youtube'],
+                'formato' => ($v['formato'] ?? null) === 'vertical' ? 'vertical' : 'horizontal',
+                'titulo' => Str::limit(trim($v['titulo']), 120, ''),
+                'resumo' => is_string($v['resumo'] ?? null) && trim($v['resumo']) !== '' ? Str::limit(trim($v['resumo']), 300, '') : null,
+                'destaque' => ($v['destaque'] ?? false) === true,
+                'nome' => is_string($v['nome'] ?? null) && trim($v['nome']) !== '' ? Str::limit(trim($v['nome']), 80, '') : null,
+                'url' => is_string($v['url'] ?? null) && str_starts_with($v['url'], 'https://') && filter_var($v['url'], FILTER_VALIDATE_URL) ? $v['url'] : null,
+                'capa' => is_string($v['capa'] ?? null) ? $this->copiarCaptura($v['capa'], $url) : null,
+            ];
+        }
+
+        return $videos;
     }
 
     /** Baixa a captura para o disco daqui e devolve o nome do arquivo; null se não deu ou não é imagem. */
@@ -214,7 +275,7 @@ class Portfolio
     /** Captura que saiu do portfólio não fica servida aqui para sempre. */
     private function limparCapturasSemDono(array $dados): void
     {
-        $emUso = array_filter(array_column($dados['itens'], 'captura'));
+        $emUso = array_filter([...array_column($dados['itens'], 'captura'), ...array_column($dados['videos'] ?? [], 'capa')]);
         $disco = Storage::disk('local');
 
         foreach ($disco->files('portfolio') as $caminho) {

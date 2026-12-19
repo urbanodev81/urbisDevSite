@@ -3,7 +3,16 @@
 Todas as mudanças relevantes deste projeto.
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
-**Estamos pré-v1**: tudo vive em `## [Não lançado]` até o Ricardo dizer que
+**Estamos pré-v1**: tudo vive em `## [Não lançado]
+
+### Adicionado
+
+- **Vídeos no portfólio (19/12/2026).** `/trabalhos` ganhou a seção **Vídeos**,
+  e a home mostra os vídeos marcados "destaque na home" no Sócrates. Cada vídeo
+  aparece com a capa e um botão de play; o player do YouTube (versão sem cookie)
+  só carrega quando o visitante clica e toca ali mesmo, sem sair do site. Sem
+  JavaScript, o link abre o vídeo no YouTube. Os vídeos também entram no
+  `llms.txt` e no MCP do painel. Vídeo só aparece de cliente que autorizou o nome.` até o Ricardo dizer que
 lançou. Não crie número de versão nem date release por conta própria.
 
 > Este arquivo nasceu em 21/09/2026, reconstruído a partir do histórico —

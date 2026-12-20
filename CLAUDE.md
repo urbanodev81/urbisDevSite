@@ -1,5 +1,9 @@
 # urbisDev Site — Contexto para IA
 
+> **Manual:** `docs/manual/` explica como o site funciona, como continuar e como ampliar.
+> `docs/manual/referencia/` é gerada do código e é grande: busque nela, não leia inteira.
+> Mudou o desenho, atualize o manual no mesmo commit.
+
 > Lido automaticamente no início de toda sessão neste repo. É curto **de
 > propósito**: aqui é um site institucional, não um sistema. Se a resposta
 > pra "onde isso vive?" for mais de uma frase, provavelmente você está no
@@ -334,49 +338,20 @@ docker compose exec -u www-data app php artisan migrate
 Mailpit local em <http://localhost:8027> (é **do repo**, não a Mailpit
 compartilhada da 8040 — este projeto não usa a infra `urbanodev`).
 
-## Deploy — leia ANTES de tocar em `.github/workflows/deploy.yml`
+## Deploy (reescrito em 20/12/2026)
 
-`push` na branch **`pre-prod`** dispara: rsync (`easingthemes/ssh-deploy`)
-pra `/home/urbisdev/site/` na VPS, depois `docker compose build`,
-`up -d` e `nginx -s reload` por SSH. **`pre-prod` é a branch de produção —
-a `main` não é.**
+**Push na `prod` publica.** O vigia da VPS testa, constrói a imagem com o site no ar e troca
+em menos de um minuto (`~/publicar.sh urbisdev prod` à mão; runbook 20 do Sócrates). A
+`pre-prod` só junta. O `.github/workflows/deploy.yml` ficou como reserva: roda apenas por
+acionamento manual.
 
-**Desde 23/08/2026 o deploy não derruba mais o site.** A receita antiga era
-`down` && `up -d --build`, que deixava o site fora do ar durante a construção
-inteira (~100 s no deploy de 20/08). Agora constrói primeiro, com o site no ar,
-e só então recria o que mudou. Medido com `curl` a cada 250 ms: **zero falha em
-172 amostras**. O `nginx -s reload` no fim existe porque `nginx.conf` é
-montado, não copiado — mudança nele não faz o compose recriar o container, e
-era o `down` que a aplicava sem querer.
+Branch de trabalho sai da `prod`. Medido em 20/12/2026: `prod`, `pre-prod` e
+`feat/videos-no-portfolio` no mesmo commit; a `main` **136 commits atrás**, sem uso. Não
+conclua "site desatualizado" pela `main`: compare com `origin/prod`, ou peça a página.
 
-### Qual branch está onde (corrigido em 15/08/2026)
+### Armadilhas do envio por rsync (incidente de 31/07/2026)
 
-Isto está escrito porque a topologia daqui gerou **três alarmes falsos
-seguidos** nos checkpoints do Sócrates ("urbisdev parado fora da main
-desde 31/07"), e nenhum deles existia: o site está no ar, com o tema
-"cidade à noite", desde 31/07.
-
-- **`pre-prod`** = o que está publicado em <https://urbisdev.tech>. É a
-  única que deploya.
-- ⚠️ **Medido em 11/10/2026: a `main` está 29 commits ATRÁS da `pre-prod`**, ao
-  contrário do que as linhas abaixo dizem (ela nem tem `layouts/site.blade.php`).
-  Até alguém alinhar as duas, branch de trabalho sai da `pre-prod`.
-- **`main`** = `pre-prod` + commits que **não mudam o site** (documentação,
-  `.gitignore`). Ela ficou 12 commits atrás entre 04/07 e 15/08, e era
-  essa defasagem que a auditoria cross-repo lia como "trabalho perdido".
-- Branch de trabalho (`feat/*`) sai da `main` e volta pra ela.
-
-**Commit que não muda o site continua pegando carona no próximo deploy de
-conteúdo** — mas o motivo mudou. Antes de 23/08/2026 era caro de verdade
-(~2 min de site fora do ar para entregar zero mudança visível); hoje o deploy
-não derruba mais nada, então é só higiene: um deploy por assunto, e a `main`
-podendo estar legitimamente à frente da `pre-prod` aqui.
-
-Corolário pra quem audita: **comparar com a `main` não diz se o site está
-atualizado.** A pergunta certa é `git log origin/pre-prod..<branch>` — e,
-melhor ainda, `curl` no endereço real.
-
-### Armadilhas do CD (todas custaram um incidente real em 31/07/2026)
+Valem para o `deploy.yml`, se um dia ele for religado.
 
 1. **`--delete` do rsync apaga o que só existe no servidor.** Foi assim
    que o deploy derrubou o site: levou junto o `.env` da raiz, o
@@ -409,12 +384,11 @@ honestas pro tamanho daqui:
 - **T** = a suíte (`php artisan test`, ver "Suíte de testes") **e** o smoke
   real: subir o contêiner e conferir a página (Playwright ou `curl`); no
   painel, login de verdade até uma tela autenticada.
-- **Não há `CHANGELOG.md` nem `docs/`.** O `.githooks/commit-msg` está
+- Há `CHANGELOG.md` e, em `docs/`, só o manual. O `.githooks/commit-msg` está
   ativo e, por não achar `docs/SESSAO_ATUAL.md`, só **avisa** sobre o
   checkpoint em vez de bloquear. O checkpoint continua valendo: ele é um
   commit no **Sócrates** (`../socrates/docs/SESSAO_ATUAL.md`), que é o
-  "onde paramos" do ecossistema inteiro. Se for marcar `[changelog]` num
-  commit aqui, crie o `CHANGELOG.md` antes — senão o hook recusa.
+  "onde paramos" do ecossistema inteiro.
 
 Repo clonado do zero precisa de `git config core.hooksPath .githooks`.
 
@@ -458,7 +432,7 @@ Sócrates (`../socrates/docs/decisoes/0007-mcp-pela-aplicacao.md`).
 
 ## Referências
 
-- `README.md` — stack e estrutura de pastas.
+- `docs/manual/README.md` — por onde começar; `README.md` — stack e pastas.
 - `../socrates/docs/SESSAO_ATUAL.md` — "onde paramos" do ecossistema; o
   incidente do CD está no checkpoint 18 (31/07/2026), com a cadeia de
   causas run a run.

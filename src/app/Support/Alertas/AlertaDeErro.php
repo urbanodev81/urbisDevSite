@@ -43,16 +43,14 @@ class AlertaDeErro
 
         try {
             $mensagem = ErroParaFora::mensagem($e);
-            $assinatura = $e::class.'|'.$e->getFile().':'.$e->getLine().'|'.$mensagem;
-            if (! Cache::add('alerta-erro:'.md5($assinatura), true, now()->addMinutes(self::FREIO_MINUTOS))) {
+            if (! Cache::add('alerta-erro:'.ErroParaFora::chave($e), true, now()->addMinutes(self::FREIO_MINUTOS))) {
                 return;
             }
 
             AvisoAoOperador::relatar(
                 EventoDoSistema::Erro500,
                 'Erro 500: '.mb_strimwidth($mensagem ?: $e::class, 0, 80, '…'),
-                class_basename($e).' em '.basename($e->getFile()).':'.$e->getLine()
-                    .' · '.(app()->runningInConsole() ? 'cli' : request()->method().' /'.ltrim(request()->path(), '/')),
+                class_basename($e).' em '.ErroParaFora::local($e).' · '.ErroParaFora::caminho(),
             );
 
             $destino = config('security_alerts.alert_email');
@@ -68,7 +66,7 @@ class AlertaDeErro
                 ->campos([
                     'URL' => ErroParaFora::url(),
                     'Erro' => $e::class.': '.$mensagem,
-                    'Onde' => $e->getFile().':'.$e->getLine(),
+                    'Onde' => ErroParaFora::local($e),
                 ])
                 ->paragrafo('Repetições do mesmo erro nos próximos '.self::FREIO_MINUTOS.' min não geram outro e-mail.')
                 ->remetente($servico)

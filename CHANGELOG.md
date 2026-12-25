@@ -28,7 +28,7 @@ lançou. Não crie número de versão nem date release por conta própria.
 ### Corrigido
 
 - **Aviso de segurança chega mesmo quando o acesso é recusado.** Conta travada e pedido recusado avisavam só quando a página respondia sem erro; nesses casos ela responde com erro, e o aviso se perdia.
-- **Alerta de erro sem dado de ninguém.** Quando a falha era no banco, o e-mail de alerta trazia os valores que estavam sendo gravados (nome, CPF). Agora leva só o código do erro e o lugar no sistema.
+- **Alerta de erro sem dado de ninguém.** Quando a falha era no banco, o e-mail de alerta trazia os valores que estavam sendo gravados (nome, CPF). Agora leva só o código do erro e o lugar no sistema. Também não leva mais a resposta de serviço externo nem o código de link de nova senha, e diz em que tela o erro aconteceu.
 
 ### Adicionado
 - **O Claude lê o painel** (18/12/2026). Servidor MCP só leitura, aberto só

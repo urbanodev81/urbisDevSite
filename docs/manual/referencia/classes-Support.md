@@ -160,11 +160,13 @@ E-mail no layout padrão do sistema — o mesmo das notificações (cabeçalho c
 
 ### ErroParaFora
 
-`ErroParaFora.php:17`
+`ErroParaFora.php:21`
 
 O que de um erro pode SAIR do servidor, por e-mail ou para o Sócrates (pendência 312).
 
-- `url()`: O endereço sem a query string, que pode trazer busca, e-mail ou token.
+- `chave()`: Para o freio de repetição, nunca para fora: separa dois defeitos que a mensagem acima deixou iguais. Do SQL entra o texto com `?`, sem os valores.
+- `url()`: O endereço sem a query string e sem o segredo que vai no caminho (redefinir senha).
+- `caminho()`: Método e caminho, com o mesmo cuidado.
 - `local()`: O primeiro ponto do nosso código: todo erro de SQL nasce na mesma linha do `vendor/`.
 - `pilha()`: A pilha só com arquivo e linha: a do PHP traz o começo dos argumentos, e um CPF cabe inteiro.
 - Outros métodos: `mensagem()`

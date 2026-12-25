@@ -2,7 +2,7 @@
 
 > Gerado por `docs/manual/gerar-referencia.py`. Não edite: mude o comentário no código e rode de novo.
 
-23 classes. Índice geral em [README.md](README.md).
+24 classes. Índice geral em [README.md](README.md).
 
 Pastas: [app/Support](#appsupport) · [app/Support/Alertas](#appsupportalertas) · [app/Support/Auditoria](#appsupportauditoria) · [app/Support/Avisos](#appsupportavisos) · [app/Support/Captcha](#appsupportcaptcha) · [app/Support/Contatos](#appsupportcontatos) · [app/Support/Financeiro](#appsupportfinanceiro) · [app/Support/Security](#appsupportsecurity)
 
@@ -140,7 +140,7 @@ Os números de visita na forma que o painel mostra (09/11/2026, 263). Período =
 
 ### AlertaDeErro
 
-`AlertaDeErro.php:33`
+`AlertaDeErro.php:34`
 
 Avisa o OPERADOR de um erro não tratado (o "500"): pelo Sócrates e por e-mail.
 
@@ -157,6 +157,19 @@ E-mail no layout padrão do sistema — o mesmo das notificações (cabeçalho c
 - `textoCorrido()`: Para corpo que já vem montado como texto: "Rótulo: valor" (rótulo curto, sem espaço antes dos dois-pontos) vira campo; o resto vira parágrafo.
 - Outros métodos: `para()`, `assunto()`, `titulo()`, `paragrafo()`, `campo()`, `campos()`, `botao()`, `remetente()`, `responderPara()`, `assinatura()`, `enviar()`, `mensagem()`
 - Usada por: `AlertaDeErro`, `AlertaDeSeguranca`, `ContactController`, `DemoLeadController`, `LeitoresController`
+
+### ErroParaFora
+
+`ErroParaFora.php:17`
+
+O que de um erro pode SAIR do servidor, por e-mail ou para o Sócrates (pendência 312).
+
+- `url()`: O endereço sem a query string, que pode trazer busca, e-mail ou token.
+- `local()`: O primeiro ponto do nosso código: todo erro de SQL nasce na mesma linha do `vendor/`.
+- `pilha()`: A pilha só com arquivo e linha: a do PHP traz o começo dos argumentos, e um CPF cabe inteiro.
+- Outros métodos: `mensagem()`
+- Usada por: `AlertaDeErro`
+- Testes: `AvisoQueChegaSemDadoTest`
 
 ## app/Support/Auditoria
 
@@ -276,3 +289,4 @@ Avisa o OPERADOR (nós) de um evento de segurança: pelo Sócrates e por e-mail.
 
 - Métodos: `avisar()`
 - Usada por: `AppServiceProvider`, `IpsDeAcesso`, `SinaisDoLogin`
+- Testes: `AvisoQueChegaSemDadoTest`

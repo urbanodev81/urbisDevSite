@@ -22,6 +22,7 @@ use Throwable;
  * - Freio de 5 min por erro DISTINTO: um defeito numa rota movimentada não
  *   pode virar centenas de e-mails — a caixa que recebe tudo é a que ninguém lê.
  * - Nunca lança: quem avisa do erro não pode ser o segundo erro.
+ * - Erro de banco sai sem a mensagem, que traz os valores: ErroParaFora (312).
  * - Desde 21/11/2026 (284 F3) vai também ao Sócrates (`erro.500`), ANTES do
  *   e-mail e sem depender dele. O freio de 5 min vale para os dois. O resumo
  *   leva o caminho sem a query string, que pode trazer token de redefinição.
@@ -41,14 +42,15 @@ class AlertaDeErro
         }
 
         try {
-            $assinatura = $e::class.'|'.$e->getFile().':'.$e->getLine().'|'.$e->getMessage();
+            $mensagem = ErroParaFora::mensagem($e);
+            $assinatura = $e::class.'|'.$e->getFile().':'.$e->getLine().'|'.$mensagem;
             if (! Cache::add('alerta-erro:'.md5($assinatura), true, now()->addMinutes(self::FREIO_MINUTOS))) {
                 return;
             }
 
             AvisoAoOperador::relatar(
                 EventoDoSistema::Erro500,
-                'Erro 500: '.mb_strimwidth($e->getMessage() ?: $e::class, 0, 80, '…'),
+                'Erro 500: '.mb_strimwidth($mensagem ?: $e::class, 0, 80, '…'),
                 class_basename($e).' em '.basename($e->getFile()).':'.$e->getLine()
                     .' · '.(app()->runningInConsole() ? 'cli' : request()->method().' /'.ltrim(request()->path(), '/')),
             );
@@ -59,14 +61,13 @@ class AlertaDeErro
             }
 
             $servico = (string) config('security_alerts.service', config('app.name'));
-            $url = app()->runningInConsole() ? 'cli' : request()->fullUrl();
             EmailFormatado::para($destino)
-                ->assunto("[{$servico}] Erro 500: ".mb_strimwidth($e->getMessage(), 0, 80, '…'))
+                ->assunto("[{$servico}] Erro 500: ".mb_strimwidth($mensagem, 0, 80, '…'))
                 ->titulo('Erro não tratado')
                 ->paragrafo("Um erro não tratado aconteceu em {$servico}.")
                 ->campos([
-                    'URL' => $url,
-                    'Erro' => $e::class.': '.$e->getMessage(),
+                    'URL' => ErroParaFora::url(),
+                    'Erro' => $e::class.': '.$mensagem,
                     'Onde' => $e->getFile().':'.$e->getLine(),
                 ])
                 ->paragrafo('Repetições do mesmo erro nos próximos '.self::FREIO_MINUTOS.' min não geram outro e-mail.')

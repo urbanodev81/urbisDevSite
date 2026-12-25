@@ -10,11 +10,11 @@ Para entender como as peças se juntam, leia antes [`../01-como-funciona.md`](..
 |---|---|
 | Laravel | v13.40.0 |
 | PHP exigido | ^8.4 |
-| Classes em `src/app/` | 103 (89% com comentário) |
+| Classes em `src/app/` | 104 (89% com comentário) |
 | Páginas e componentes Vue | 51 |
 | Views Blade | 41 |
 | Migrations | 25 |
-| Arquivos de teste | 31 |
+| Arquivos de teste | 32 |
 | Rotas | 113 |
 
 ## Arquivos
@@ -34,7 +34,7 @@ Para entender como as peças se juntam, leia antes [`../01-como-funciona.md`](..
 | [classes-Providers.md](classes-Providers.md) | 1 classe de `app/Providers` |
 | [classes-Rules.md](classes-Rules.md) | 1 classe de `app/Rules` |
 | [classes-Services.md](classes-Services.md) | 4 classes de `app/Services` |
-| [classes-Support.md](classes-Support.md) | 23 classes de `app/Support` |
+| [classes-Support.md](classes-Support.md) | 24 classes de `app/Support` |
 | [telas.md](telas.md) | Páginas, componentes e views, e quem abre cada uma |
 | [banco.md](banco.md) | Tabelas, colunas e ligações |
 | [rotas.md](rotas.md) | Endereços, quem atende e a proteção |

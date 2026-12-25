@@ -25,6 +25,11 @@ lançou. Não crie número de versão nem date release por conta própria.
 
 - **Adicionado — os trabalhos chegam aos assistentes de IA.** O `/llms.txt` (o resumo do site para ChatGPT, Claude e afins) passa a listar os trabalhos, os mesmos de `/trabalhos`; nome e endereço do cliente só quando ele autorizou no Sócrates. Na home e em `/trabalhos`, os dados estruturados que buscador e assistente leem ganham a lista dos trabalhos autorizados, como obras da UrbisDev.
 
+### Corrigido
+
+- **Aviso de segurança chega mesmo quando o acesso é recusado.** Conta travada e pedido recusado avisavam só quando a página respondia sem erro; nesses casos ela responde com erro, e o aviso se perdia.
+- **Alerta de erro sem dado de ninguém.** Quando a falha era no banco, o e-mail de alerta trazia os valores que estavam sendo gravados (nome, CPF). Agora leva só o código do erro e o lugar no sistema.
+
 ### Adicionado
 - **O Claude lê o painel** (18/12/2026). Servidor MCP só leitura, aberto só
   pelo ssh da VPS (nenhum endereço novo na internet): contatos, visitas, o que

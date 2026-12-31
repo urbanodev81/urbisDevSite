@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Contato;
 use App\Models\User;
+use App\Support\DemonstracaoDeChamados;
 use App\Support\Perfis;
 use Database\Seeders\PerfisESeguranca;
 use Illuminate\Support\Facades\Mail;
@@ -45,10 +46,18 @@ it('mostra as telas e a ficha, sem nome de produto', function () {
 
     expect($resposta->getContent())->not->toMatch('/boot ?help ?desk/i');
     preg_match_all('#/demos/chamados/[a-z-]+\.webp#', $resposta->getContent(), $telas);
-    expect($telas[0])->toHaveCount(6);
+    // Cada tela: a grande e a reduzida, nos dois temas.
+    expect($telas[0])->toHaveCount(count(DemonstracaoDeChamados::TELAS) * 4);
     foreach ($telas[0] as $tela) {
         expect(public_path($tela))->toBeFile();
     }
+});
+
+it('mostra as telas antes da ficha, e o botão de entrar no topo para quem já liberou', function () {
+    $this->get('/demonstracoes/chamados')->assertSeeInOrder(['Veja o sistema por dentro', 'Contratos', '<dialog', 'id="porta"'], false);
+
+    enviarFicha();
+    $this->get('/demonstracoes/chamados')->assertSeeInOrder(['id="ferramenta"', 'Veja o sistema por dentro'], false)->assertDontSee('id="porta"', false);
 });
 
 it('basta o e-mail, e o contato fica guardado com o ramo', function () {

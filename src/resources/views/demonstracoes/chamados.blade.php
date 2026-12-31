@@ -1,9 +1,13 @@
 {{--
     Central de chamados (30/12/2026, pendência 324): o sistema de verdade, em
-    outro endereço, com dado fictício. Aqui ficam as telas, a ficha curta
-    (`DemoLeadController::fichaCurta`) e o botão que leva para lá com um bilhete
-    novo. Sem nome de produto. As capturas de `public/demos/chamados/` são da
-    própria demonstração; refazer = 1280×680, reduzidas para 960×510, nos dois temas.
+    outro endereço, com dado fictício. Primeiro as telas, depois a ficha curta
+    (`DemoLeadController::fichaCurta`): quem chega ainda não viu nada para
+    querer se cadastrar (31/12/2026). Liberada, o botão de entrar fica no topo.
+    Sem nome de produto.
+
+    Cada foto abre grande com a explicação (`partials/galeria-de-telas`). As
+    fotos de `public/demos/chamados/` são da própria demonstração, nos dois
+    temas: `<tela>-<tema>.webp` (1920 de largura) e `<tela>-<tema>-p.webp` (960).
 --}}
 @extends('layouts.site')
 
@@ -21,12 +25,8 @@
 @include('partials.demo-estilos')
 <style>
     @include('partials.formulario-estilos')
-    .ch-telas { display: grid; gap: 28px; margin-top: 40px; list-style: none; }
-    @media (min-width: 980px) { .ch-telas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
-    .ch-telas img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--r-card); }
-    .ch-telas h2 { margin: 14px 0 4px; font-size: 1.15rem; }
-    .ch-telas p { font-size: .95rem; line-height: 1.6; color: var(--fg-muted); }
-    html.claro .ch-escuro, html:not(.claro) .ch-claro { display: none !important; }
+    .ch-porta { margin-top: clamp(40px, 6vw, 64px); }
+    .ch-atalho { margin-bottom: 32px; }
     .field select { min-height: 48px; }
     .field[hidden] { display: none; }
     .ch-ajuda { font-size: .85rem; line-height: 1.5; color: var(--fg-muted); }
@@ -48,9 +48,15 @@
                 <a class="btn btn-primary" href="{{ route('demonstracao.chamados.entrar') }}" rel="nofollow">Entrar na central de chamados</a>
             </section>
         @else
-            <section class="demo-cartao demo-porta" id="porta" aria-labelledby="porta-h">
-                <h2 id="porta-h">Para entrar, diga quem é você</h2>
-                <p>O seu contato fica com a UrbisDev, para conversarmos depois. Ele não vai para dentro do sistema de demonstração.</p>
+            <p class="ch-atalho"><a class="btn btn-primary" href="#porta">Quero entrar e testar</a></p>
+        @endif
+
+        @include('partials.galeria-de-telas', ['pasta' => '/demos/chamados', 'telas' => \App\Support\DemonstracaoDeChamados::TELAS])
+
+        @if (! $liberada)
+            <section class="demo-cartao demo-porta ch-porta" id="porta" aria-labelledby="porta-h">
+                <h2 id="porta-h">Gostou? Entre e use de verdade</h2>
+                <p>Você entra sem senha, num espaço só seu, e troca de papel quando quiser. O seu contato fica com a UrbisDev, para conversarmos depois. Ele não vai para dentro do sistema de demonstração.</p>
 
                 <form action="{{ url('/demonstracoes/'.$slug.'/liberar') }}" method="POST">
                     @csrf
@@ -98,22 +104,6 @@
                 </form>
             </section>
         @endif
-
-        <ul class="ch-telas">
-            @foreach ([
-                'cliente' => ['Cliente', 'Abre o chamado e acompanha em que pé está cada pedido e onde está cada máquina.', 'Tela do cliente: chamados em andamento com o prazo de cada um.'],
-                'chamado' => ['Técnico', 'Assume o chamado, responde ao cliente e deixa nota interna que o cliente não lê.', 'Tela de um chamado: descrição, resposta do técnico, nota interna e campo para responder.'],
-                'gestor' => ['Gestor', 'Vê o que estourou, o que está perto de vencer e a semana inteira, de todos os clientes.', 'Painel do gestor: contagem de prazos e agenda dos próximos sete dias.'],
-            ] as $tela => [$papel, $texto, $alt])
-                <li>
-                    @foreach (['claro', 'escuro'] as $tema)
-                        <img class="ch-{{ $tema }}" src="/demos/chamados/{{ $tela }}-{{ $tema }}.webp" width="960" height="510" loading="lazy" alt="{{ $alt }}">
-                    @endforeach
-                    <h2>{{ $papel }}</h2>
-                    <p>{{ $texto }}</p>
-                </li>
-            @endforeach
-        </ul>
 
         @include('partials.demo-chamada', ['chamada' => 'Montamos a central com os assuntos, os prazos e a marca da sua empresa.'])
     </div>

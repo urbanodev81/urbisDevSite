@@ -66,6 +66,18 @@ final class DemonstracaoDeChamados
                 'Dá para buscar por número ou título, filtrar por tema e ver os encerrados.',
             ],
         ],
+        'indicadores' => [
+            'titulo' => 'Gráficos do atendimento',
+            'quem' => 'Gestor',
+            'resumo' => 'Se o volume está subindo, se o prazo está sendo cumprido e quem mais chama.',
+            'alt' => 'Tela de indicadores: quatro números, colunas de chamados abertos e resolvidos por mês e linhas de atendimento no prazo.',
+            'pontos' => [
+                'As colunas comparam, mês a mês, quantos chamados chegaram e quantos foram resolvidos. Se a primeira passa a segunda, a fila está crescendo.',
+                'As linhas mostram a parte respondida e a parte resolvida dentro do prazo do contrato.',
+                'Mais abaixo, os chamados aparecem por prioridade e por cliente, com o cumprimento do prazo de cada um.',
+                'Dá para ver 3, 6 ou 12 meses, de todos os clientes ou de um só, e abrir os mesmos números em tabela.',
+            ],
+        ],
         'chamado' => [
             'titulo' => 'Dentro de um chamado',
             'quem' => 'Técnico',

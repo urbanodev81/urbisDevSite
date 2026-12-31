@@ -33,8 +33,8 @@ lançou. Não crie número de versão nem date release por conta própria.
 ### Adicionado
 - **Galeria de telas que abrem grandes** (31/12/2026). Na página da central de
   chamados, cada foto abre numa janela com a explicação da tela, setas para
-  passar à próxima e ampliação, no computador e no celular. São oito telas,
-  agora com os relatórios, a bancada e os contratos. A ficha foi para baixo:
+  passar à próxima e ampliação, no computador e no celular. São nove telas,
+  agora com os gráficos, os relatórios, a bancada e os contratos. A ficha foi para baixo:
   primeiro a pessoa vê o sistema, depois diz quem é.
 - **Demonstração "Central de chamados"** (30/12/2026). Página com as telas do
   sistema e uma ficha curta: nome, e-mail ou WhatsApp, e o que a empresa atende.

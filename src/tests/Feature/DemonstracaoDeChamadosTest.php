@@ -102,14 +102,18 @@ it('o bilhete segue o formato combinado e não leva dado de ninguém', function 
     expect($this->get('/demonstracoes/chamados/entrar')->headers->get('Location'))->not->toBe($destino);
 });
 
-it('cada contato abre 5 espaços por dia, mesmo em outra sessão', function () {
+it('cada contato entra até 20 vezes por dia, mesmo em outra sessão', function () {
     enviarFicha();
-    foreach (range(1, 5) as $i) {
+    foreach (range(1, 20) as $i) {
+        // O limite por minuto é outro.
+        if ($i % 6 === 0) {
+            $this->travel(61)->seconds();
+        }
         expect($this->get('/demonstracoes/chamados/entrar')->headers->get('Location'))->toStartWith('https://demo.teste/');
     }
     $this->travel(2)->minutes();
     $this->get('/demonstracoes/chamados/entrar')->assertRedirect('/demonstracoes/chamados#ferramenta');
-    $this->get('/demonstracoes/chamados')->assertSee('Você já abriu 5 espaços hoje');
+    $this->get('/demonstracoes/chamados')->assertSee('Foram muitas entradas hoje');
 
     $this->flushSession();
     enviarFicha(['contato' => 'RITA@exemplo.com'])->assertSessionHasNoErrors();

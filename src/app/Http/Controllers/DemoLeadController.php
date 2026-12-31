@@ -34,8 +34,12 @@ class DemoLeadController extends Controller
     /** O mesmo lead não vira dois e-mails se a pessoa reenviar (ver ContactController). */
     private const JANELA_REPETICAO = 300;
 
-    /** Cada entrada abre um espaço novo do outro lado, e as vagas são de todos. */
-    private const ENTRADAS_POR_DIA = 5;
+    /**
+     * Conta o clique em entrar, não o espaço aberto: voltar, recarregar ou achar a
+     * demonstração cheia também gasta. Por isso a folga; quem protege as vagas é o
+     * teto por endereço do outro lado (`DEMO_MAX_POR_IP`).
+     */
+    private const ENTRADAS_POR_DIA = 20;
 
     public function store(Request $request, Altcha $captcha, PergunteAosDados $ponte, CaixaDeContatos $caixa, string $slug)
     {
@@ -107,7 +111,7 @@ class DemoLeadController extends Controller
 
         if (! RateLimiter::attempt($quem, self::ENTRADAS_POR_DIA, fn () => true, 86400)) {
             return redirect('/demonstracoes/'.DemonstracaoDeChamados::DEMO.'#ferramenta')
-                ->with('demo_cheia', 'Você já abriu '.self::ENTRADAS_POR_DIA.' espaços hoje. O último continua valendo na aba em que você entrou. Se precisar de mais, fale com a gente.');
+                ->with('demo_cheia', 'Foram muitas entradas hoje com este contato. Tente de novo amanhã ou fale com a gente.');
         }
 
         return redirect()->away(DemonstracaoDeChamados::enderecoDeEntrada())

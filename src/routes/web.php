@@ -151,6 +151,12 @@ Route::post('/demonstracoes/{slug}/liberar', [DemoLeadController::class, 'store'
     ->where('slug', '[a-z0-9-]+')
     ->middleware('throttle:10,1');
 
+// Abre a central de chamados, que roda em outro endereço, para quem já passou
+// pela ficha nesta sessão. Sem `site.` no nome: é passagem, não página.
+Route::get('/demonstracoes/chamados/entrar', [DemoLeadController::class, 'entrarNosChamados'])
+    ->middleware('throttle:6,1,demo-chamados')
+    ->name('demonstracao.chamados.entrar');
+
 // A pergunta da demonstração de IA. Cada uma vira chamada de modelo no
 // Sócrates, que tem os tetos de verdade (por pessoa e por dia); este aqui é só
 // contra o martelo.

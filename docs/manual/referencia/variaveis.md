@@ -30,6 +30,8 @@ Só o nome, onde é lida e o valor padrão no código. **O valor de verdade mora
 | `CACHE_PREFIX` | `config/cache.php` | `'urbisdev_cache'` | não |
 | `CACHE_STORE` | `config/cache.php` | `'file'` | não |
 | `CAPTCHA_QA_BYPASS_TOKEN` | `config/services.php` |  | não |
+| `DEMO_CHAMADOS_SEGREDO` | `config/demo_chamados.php`, `config/demonstracoes.php` | `''` | sim |
+| `DEMO_CHAMADOS_URL` | `config/demo_chamados.php`, `config/demonstracoes.php` | `''` | sim |
 | `DEMO_IA_TOKEN` | `config/demo_ia.php`, `config/demonstracoes.php` |  | sim |
 | `DEMO_IA_URL` | `config/demo_ia.php`, `config/demonstracoes.php` |  | sim |
 | `DOIS_FATORES_OBRIGATORIO` | `config/auth.php` | `true` | não |

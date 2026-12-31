@@ -206,7 +206,7 @@ Não repete: `chave`
 ## contatos
 
 Model: `Contato`  
-Nasce em: `2026_11_04_100000_cria_contatos.php`
+Nasce em: `2026_11_04_100000_cria_contatos.php`, mudada em mais 1
 
 | Coluna | Tipo | Padrão | Liga com | Nota |
 |---|---|---|---|---|
@@ -216,8 +216,8 @@ Nasce em: `2026_11_04_100000_cria_contatos.php`
 | `demo` ? | varchar(40) |  |  |  |
 | `texto` ? | varchar(120) |  |  |  |
 | `nome` | varchar(255) |  |  |  |
-| `email` | varchar(255) |  |  |  |
-| `telefone` | varchar(20) |  |  |  |
+| `email` ? | varchar(255) |  |  |  |
+| `telefone` ? | varchar(20) |  |  |  |
 | `mensagem` ? | text |  |  |  |
 | `status` | varchar(20) | `'novo'` |  | novo / respondido / proposta / descartado |
 | `nota` ? | text |  |  |  |
@@ -227,6 +227,7 @@ Nasce em: `2026_11_04_100000_cria_contatos.php`
 | `created_at` ? | timestamp |  |  |  |
 | `updated_at` ? | timestamp |  |  |  |
 | `deleted_at` ? | timestamp |  |  |  |
+| `ramo` ? | varchar(120) |  |  | o que a empresa atende, na ficha da central de chamados |
 
 Não repete: `uuid`
 

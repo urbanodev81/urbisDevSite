@@ -58,6 +58,8 @@
                         <dd>Coleta nome, e-mail, telefone, mensagem e data do aceite. <em>Finalidade:</em> responder a solicitações e viabilizar o envio de propostas comerciais, quando aplicável.</dd>
                         <dt>Solicitação de demonstração</dt>
                         <dd>Coleta nome, e-mail, telefone e identificação da demonstração solicitada. <em>Finalidade:</em> liberar o acesso à demonstração e estabelecer contato comercial subsequente.</dd>
+                        <dt>Demonstração "Central de chamados"</dt>
+                        <dd>Coleta nome, e-mail ou WhatsApp, a área de atendimento da empresa e data do aceite. <em>Finalidade:</em> a mesma da solicitação de demonstração. O sistema de demonstração não recebe esses dados, e o que for escrito dentro dele é apagado em 24 horas.</dd>
                         <dt>Comentários no blog</dt>
                         <dd>Coleta nome, e-mail, conteúdo do comentário e data do aceite. <em>Finalidade:</em> moderação de comentários e notificação por e-mail sobre respostas. Apenas o nome é exibido publicamente no site; o e-mail permanece estritamente confidencial.</dd>
                         <dt>Comentários via LinkedIn</dt>

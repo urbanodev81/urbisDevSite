@@ -10,6 +10,7 @@ use App\Models\Contato;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Enum;
 use Inertia\Inertia;
@@ -45,6 +46,7 @@ class ContatoController extends Controller
                 'nome' => $c->nome,
                 'email' => $c->email,
                 'telefone' => $c->telefone,
+                'ramo' => $c->ramo,
                 'origem' => $c->origemLegivel(),
                 'trecho' => $c->mensagem ? mb_strimwidth($c->mensagem, 0, 140, '…') : null,
                 'status' => $this->status($c->status),
@@ -78,6 +80,7 @@ class ContatoController extends Controller
                 'telefone' => $c->telefone,
                 // Só dígitos, com o 55 do Brasil quando faltar: o link do WhatsApp.
                 'whatsapp' => $this->whatsapp($c->telefone),
+                'ramo' => $c->ramo,
                 'mensagem' => $c->mensagem,
                 'origem' => $c->origemLegivel(),
                 'status' => $this->status($c->status),
@@ -126,13 +129,26 @@ class ContatoController extends Controller
     /**
      * LGPD art. 18, II: o titular pediu os dados dele. Sai tudo o que o site
      * guarda com aquele e-mail, inclusive o arquivado, num JSON para mandar.
+     * Quem deixou só o WhatsApp é achado pelo número, e só entre os contatos
+     * sem e-mail: telefone de empresa pode ser de mais de uma pessoa.
      */
     public function exportar(string $contato): JsonResponse
     {
         $c = $this->achar($contato);
 
+        // Com ou sem o 55 na frente é o mesmo número.
+        $digitos = (string) preg_replace('/\D/', '', (string) $c->telefone);
+        $digitos = strlen($digitos) > 11 && str_starts_with($digitos, '55') ? substr($digitos, 2) : $digitos;
+
         $registros = Contato::withTrashed()
-            ->whereRaw('lower(email) = ?', [mb_strtolower($c->email)])
+            ->when(
+                filled($c->email),
+                fn ($q) => $q->whereRaw('lower(email) = ?', [mb_strtolower((string) $c->email)]),
+                fn ($q) => $q->whereNull('email')->whereIn(
+                    DB::raw("regexp_replace(telefone, '[^0-9]', '', 'g')"),
+                    [$digitos, '55'.$digitos],
+                ),
+            )
             ->orderBy('created_at')
             ->get()
             ->map(fn (Contato $r) => [
@@ -141,6 +157,7 @@ class ContatoController extends Controller
                 'nome' => $r->nome,
                 'email' => $r->email,
                 'telefone' => $r->telefone,
+                'ramo' => $r->ramo,
                 'mensagem' => $r->mensagem,
                 'consentimento_em' => $r->consentimento_em?->toIso8601String(),
             ])->all();
@@ -169,9 +186,9 @@ class ContatoController extends Controller
         return ['valor' => $s->value, 'rotulo' => $s->rotulo(), 'token' => $s->token(), 'icone' => $s->icone()];
     }
 
-    private function whatsapp(string $telefone): ?string
+    private function whatsapp(?string $telefone): ?string
     {
-        $digitos = preg_replace('/\D/', '', $telefone);
+        $digitos = (string) preg_replace('/\D/', '', (string) $telefone);
 
         if (strlen($digitos) < 10) {
             return null;

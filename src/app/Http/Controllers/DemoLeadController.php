@@ -7,10 +7,12 @@ use App\Models\Contato;
 use App\Support\Captcha\Altcha;
 use App\Support\Avisos\SinaisDoLogin;
 use App\Support\Contatos\CaixaDeContatos;
+use App\Support\DemonstracaoDeChamados;
 use App\Support\PergunteAosDados;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 /**
  * O formulário na frente de uma demonstração com `pede_contato` (decisão do
@@ -21,6 +23,10 @@ use Illuminate\Support\Facades\Log;
  * e-mail (`CaixaDeContatos`); a liberação continua uma marca na sessão. Nada do que o visitante fizer depois (o arquivo que ele escolher)
  * passa por aqui. A exceção é a demonstração de IA, que também registra o
  * contato no Sócrates: é lá que as perguntas dela são contadas.
+ *
+ * A central de chamados (30/12/2026) tem ficha própria, mais curta: nome, UM
+ * canal (e-mail ou WhatsApp) e o que a empresa atende. Ela roda em outro
+ * endereço, e quem abre a porta de lá é `entrarNosChamados`.
  */
 class DemoLeadController extends Controller
 {
@@ -33,15 +39,15 @@ class DemoLeadController extends Controller
 
         abort_unless(is_array($demo) && ($demo['pronta'] ?? false) && ($demo['pede_contato'] ?? false), 404);
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'phone' => 'required|string|max:15',
-            'consent' => 'required|accepted',
-            'captcha_token' => 'required|string',
-        ], [
-            'captcha_token.required' => 'Aguarde a verificação de segurança terminar e envie de novo.',
-        ]);
+        $validated = $slug === DemonstracaoDeChamados::DEMO
+            ? $this->fichaCurta($request)
+            : $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|email|max:255',
+                'phone' => 'required|string|max:15',
+                'consent' => 'required|accepted',
+                'captcha_token' => 'required|string',
+            ], $this->mensagens());
 
         if (! $captcha->verificar($validated['captcha_token'])) {
             SinaisDoLogin::roboNoFormulario($request);
@@ -49,7 +55,7 @@ class DemoLeadController extends Controller
             return back()->withErrors(['captcha_token' => 'Falha na verificação de segurança. Recarregue a página e tente novamente.'])->withInput();
         }
 
-        $chave = 'lead-demo:'.$slug.':'.hash('sha256', mb_strtolower($validated['email']).'|'.$validated['phone']);
+        $chave = 'lead-demo:'.$slug.':'.hash('sha256', mb_strtolower((string) $validated['email']).'|'.$validated['phone']);
 
         if (Cache::add($chave, true, self::JANELA_REPETICAO)) {
             $this->avisar($demo, $slug, $validated, $chave, $caixa);
@@ -76,6 +82,66 @@ class DemoLeadController extends Controller
     }
 
     /**
+     * Abre a central de chamados com um bilhete novo. É um GET à parte, e não o
+     * redirect do formulário, porque a CSP (`form-action 'self'`) barra o
+     * formulário que termina em outro endereço.
+     */
+    public function entrarNosChamados(Request $request)
+    {
+        abort_unless(DemonstracaoDeChamados::configurada(), 404);
+
+        if (! in_array(DemonstracaoDeChamados::DEMO, (array) $request->session()->get('demos_liberadas', []), true)) {
+            return redirect('/demonstracoes/'.DemonstracaoDeChamados::DEMO.'#porta');
+        }
+
+        return redirect()->away(DemonstracaoDeChamados::enderecoDeEntrada())
+            ->header('Cache-Control', 'no-store, private')
+            ->header('X-Robots-Tag', 'noindex');
+    }
+
+    /**
+     * Nome, um canal só e o ramo. Devolve no mesmo formato da ficha comum, com
+     * o canal que não veio em null.
+     *
+     * @return array<string, mixed>
+     */
+    private function fichaCurta(Request $request): array
+    {
+        $contato = $request->input('contato');
+        $porEmail = is_string($contato) && str_contains($contato, '@');
+
+        $dados = $request->validate([
+            'name' => 'required|string|max:255',
+            'contato' => $porEmail
+                ? ['required', 'string', 'email', 'max:255']
+                // Com DDD, com ou sem o 55: de 10 a 13 dígitos.
+                : ['required', 'string', 'max:20', 'regex:/^\+?(?:[\s().-]*\d){10,13}[\s().-]*$/D'],
+            'ramo' => ['required', 'string', Rule::in(array_keys(DemonstracaoDeChamados::RAMOS))],
+            'ramo_outro' => 'nullable|string|max:80',
+            'consent' => 'required|accepted',
+            'captcha_token' => 'required|string',
+        ], [
+            ...$this->mensagens(),
+            'contato.*' => 'Escreva um e-mail ou um WhatsApp com DDD.',
+            'ramo.*' => 'Escolha o que a sua empresa atende.',
+        ]);
+
+        return [
+            'name' => $dados['name'],
+            'email' => $porEmail ? trim($dados['contato']) : null,
+            'phone' => $porEmail ? null : trim($dados['contato']),
+            'ramo' => DemonstracaoDeChamados::ramoLegivel($dados['ramo'], $dados['ramo_outro'] ?? null),
+            'captcha_token' => $dados['captcha_token'],
+        ];
+    }
+
+    /** @return array<string, string> */
+    private function mensagens(): array
+    {
+        return ['captcha_token.required' => 'Aguarde a verificação de segurança terminar e envie de novo.'];
+    }
+
+    /**
      * Grava o lead (painel → Contatos) e manda o aviso para a caixa da casa.
      * Se o SMTP falhar (18/10/2026: o Zoho recusou a senha e isto virava 500),
      * o lead já está no banco; só com o banco também fora ele vai inteiro para
@@ -89,22 +155,31 @@ class DemoLeadController extends Controller
             'nome' => $validated['name'],
             'email' => $validated['email'],
             'telefone' => $validated['phone'],
+            'ramo' => $validated['ramo'] ?? null,
         ]);
 
         try {
-            EmailFormatado::para((string) config('mail.from.address'))
+            $aviso = EmailFormatado::para((string) config('mail.from.address'))
                 ->assunto('Lead da demonstração — '.$demo['titulo'])
                 ->titulo('Alguém abriu uma demonstração do site')
-                ->campos([
+                ->campos(array_filter([
                     'Demonstração' => $demo['titulo'],
                     'Nome' => $validated['name'],
                     'E-mail' => $validated['email'],
                     'Telefone' => $validated['phone'],
-                ])
-                ->paragrafo('Deixou o contato para usar a demonstração. O que a pessoa fez lá dentro não chega ao servidor.')
-                ->responderPara($validated['email'], $validated['name'])
-                ->assinatura('Demonstrações — urbisdev.tech')
-                ->enviar();
+                    'O que a empresa atende' => $validated['ramo'] ?? null,
+                ]))
+                ->paragrafo($slug === DemonstracaoDeChamados::DEMO
+                    ? 'Deixou o contato para usar a demonstração. O que a pessoa fizer lá dentro é apagado em 24 horas.'
+                    : 'Deixou o contato para usar a demonstração. O que a pessoa fez lá dentro não chega ao servidor.')
+                ->assinatura('Demonstrações — urbisdev.tech');
+
+            // Quem deixou só o WhatsApp não tem para onde responder.
+            if ($validated['email'] !== null) {
+                $aviso->responderPara($validated['email'], $validated['name']);
+            }
+
+            $aviso->enviar();
             $caixa->emailEnviado($contato);
         } catch (\Throwable $e) {
             $caixa->emailFalhou($contato, $e);
@@ -128,6 +203,7 @@ class DemoLeadController extends Controller
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'phone' => $validated['phone'],
+                'ramo' => $validated['ramo'] ?? null,
             ]);
 
             return;
@@ -135,6 +211,6 @@ class DemoLeadController extends Controller
 
         $caixa->contarAoSocrates($contato);
 
-        Log::info('Lead de demonstração', ['demo' => $slug, 'email' => $validated['email']]);
+        Log::info('Lead de demonstração', ['demo' => $slug, 'contato' => $contato?->uuid]);
     }
 }

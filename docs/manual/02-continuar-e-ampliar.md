@@ -43,6 +43,23 @@ Não é aqui. No Sócrates, abra o projeto e a guia Portfólio. Espere até 30 m
 Entrada em `config/demonstracoes.php` e view em `views/demonstracoes/`. Dado inventado, sem
 servidor. Para pedir contato antes, `pede_contato => true`.
 
+### Ligar, desligar ou conferir a "Central de chamados"
+
+Ela leva a um sistema que roda em outro endereço. No `src/.env`:
+
+```
+DEMO_CHAMADOS_URL=https://endereco-da-demonstracao
+DEMO_CHAMADOS_SEGREDO=<o mesmo DEMO_SEGREDO de lá>
+```
+
+Depois, `php artisan config:cache` se a configuração estiver em cache. Para desligar, esvazie
+a URL: a página some da lista e responde 404.
+
+- "Link vencido" logo ao entrar: os dois segredos estão diferentes, ou o relógio de uma das
+  máquinas está errado (o bilhete vale 10 minutos).
+- Ramo novo na ficha: `RAMOS` em `app/Support/DemonstracaoDeChamados.php`.
+- Telas novas: capturas 1280×680 reduzidas para 960×510, em `public/demos/chamados/`, nos dois temas.
+
 ### Uma permissão ou perfil
 
 `database/seeders/PerfisESeguranca.php` e `app/Support/Perfis.php`.

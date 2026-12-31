@@ -86,7 +86,7 @@ Um contato que chegou pelo site: o formulário da home ou a porta de uma demonst
 - `emailFalhou()`: O e-mail de aviso saiu? Sem isso, o lead está guardado, mas ninguém foi avisado.
 - Outros métodos: `scopeNovos()`, `origemLegivel()`
 - Usada por: `CaixaDeContatos`, `ContatoController`, `ContatoDetalheTool`, `ContatosListarTool`, `DemoLeadController`, `ExpurgarPorRetencao` e mais 2
-- Testes: `CaixaDoPainelTest`, `LeadNoBancoTest`, `McpDoPainelTest`, `RetencaoEOutboxTest`
+- Testes: `CaixaDoPainelTest`, `DemonstracaoDeChamadosTest`, `LeadNoBancoTest`, `McpDoPainelTest` e mais 1
 
 ### Lancamento
 
@@ -174,4 +174,4 @@ Uma conta de acesso ao painel.
 - `perfilPrincipal()`: O nome do perfil principal, para a tela. Uma conta pode ter mais de um papel; a tela mostra o primeiro e a listagem mostra todos.
 - Outros métodos: `administrador()`, `registrarAcesso()`, `scopeAtivos()`
 - Usada por: `AparelhoConfiavel`, `AparelhosConfiaveis`, `AppServiceProvider`, `Auditoria`, `AuditoriaController`, `BlogComentario` e mais 10
-- Testes: `AparelhoConfiavelTest`, `AvisoAoOperadorTest`, `BlogNoBancoTest`, `CaixaDoPainelTest` e mais 16
+- Testes: `AparelhoConfiavelTest`, `AvisoAoOperadorTest`, `BlogNoBancoTest`, `CaixaDoPainelTest` e mais 17

@@ -106,6 +106,16 @@ página mostra: mudou `public/demos/dados-oficina.js`, rode
 por `textContent`. O formulário de contato das duas demonstrações com
 `pede_contato` é um só: `partials/demo-porta.blade.php`.
 
+**Central de chamados (desde 30/12/2026, pendência 324)** é a única que leva a um
+sistema de verdade, em outro endereço (instância de demonstração do BootHelpDesk;
+**sem nome de produto no site**). Ficha própria e curta em `DemoLeadController::fichaCurta`:
+nome, e-mail OU WhatsApp, e o ramo (`contatos.ramo`; `email` e `telefone` aceitam nulo).
+Quem passou pela ficha abre `/demonstracoes/chamados/entrar`, que emite um bilhete
+assinado (`App\Support\DemonstracaoDeChamados`: 10 min, uso único, sem dado pessoal). É um
+GET à parte porque a CSP `form-action 'self'` barra formulário que termina em outro
+endereço. Precisa de `DEMO_CHAMADOS_URL` e `DEMO_CHAMADOS_SEGREDO` (o mesmo `DEMO_SEGREDO`
+de lá); sem os dois ela some da lista e dá 404. Teste: `DemonstracaoDeChamadosTest`.
+
 **SEO e GEO (desde 18/10/2026)** moram em `partials/seo.blade.php`, incluído
 pelo layout: canônico, Open Graph e o
 JSON-LD da casa (o que ela faz, contato). Contato, redes, descrição, imagem OG e os

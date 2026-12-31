@@ -78,6 +78,7 @@ Coluna "Aberta por": a classe que chama `Inertia::render`.
 | `demonstracoes.agendamento` |  |  |
 | `demonstracoes.atendimento` |  |  |
 | `demonstracoes.calculadora` |  |  |
+| `demonstracoes.chamados` | Central de chamados (30/12/2026, pendência 324): o sistema de verdade, em outro endereço, com dado fictício. |  |
 | `demonstracoes.comercial` |  |  |
 | `demonstracoes.futebol` |  |  |
 | `demonstracoes.imobiliaria` |  |  |

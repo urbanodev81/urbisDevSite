@@ -31,6 +31,11 @@ lançou. Não crie número de versão nem date release por conta própria.
 - **Alerta de erro sem dado de ninguém.** Quando a falha era no banco, o e-mail de alerta trazia os valores que estavam sendo gravados (nome, CPF). Agora leva só o código do erro e o lugar no sistema. Também não leva mais a resposta de serviço externo nem o código de link de nova senha, e diz em que tela o erro aconteceu.
 
 ### Adicionado
+- **Demonstração "Central de chamados"** (30/12/2026). Página com as telas do
+  sistema e uma ficha curta: nome, e-mail ou WhatsApp, e o que a empresa atende.
+  Quem preenche entra num espaço só seu, com dados inventados, apagado em 24
+  horas. O contato aparece em Contatos, com o ramo. Só aparece no site depois de
+  configurada no servidor.
 - **O Claude lê o painel** (18/12/2026). Servidor MCP só leitura, aberto só
   pelo ssh da VPS (nenhum endereço novo na internet): contatos, visitas, o que
   está no site (serviços, banner, perguntas, trabalhos) e o blog. Cada consulta

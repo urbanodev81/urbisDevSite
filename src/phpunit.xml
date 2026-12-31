@@ -48,6 +48,8 @@
         <env name="PORTFOLIO_URL" value="" force="true"/>
         <env name="DEMO_IA_URL" value="" force="true"/>
         <env name="DEMO_IA_TOKEN" value="" force="true"/>
+        <env name="DEMO_CHAMADOS_URL" value="" force="true"/>
+        <env name="DEMO_CHAMADOS_SEGREDO" value="" force="true"/>
         <!-- O Laravel lê $_SERVER antes de $_ENV, e o Docker põe as variáveis do
              contêiner em $_SERVER: as mesmas, de novo, como <server>. -->
         <server name="APP_ENV" value="testing" force="true"/>
@@ -64,5 +66,7 @@
         <server name="PORTFOLIO_URL" value="" force="true"/>
         <server name="DEMO_IA_URL" value="" force="true"/>
         <server name="DEMO_IA_TOKEN" value="" force="true"/>
+        <server name="DEMO_CHAMADOS_URL" value="" force="true"/>
+        <server name="DEMO_CHAMADOS_SEGREDO" value="" force="true"/>
     </php>
 </phpunit>

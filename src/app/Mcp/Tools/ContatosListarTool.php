@@ -69,6 +69,7 @@ class ContatosListarTool extends FerramentaDoPainel
                 'nome' => $c->nome,
                 'email' => $comContatos ? $c->email : null,
                 'telefone' => $comContatos ? $c->telefone : null,
+                'ramo' => $c->ramo,
                 'origem' => $c->origemLegivel(),
                 'trecho' => $c->mensagem ? mb_strimwidth($c->mensagem, 0, 140, '…') : null,
                 'status' => $c->status->rotulo(),

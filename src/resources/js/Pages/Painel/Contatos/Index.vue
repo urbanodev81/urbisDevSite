@@ -75,7 +75,7 @@ const espera = (dias) => (dias === 0 ? 'hoje' : dias === 1 ? 'há 1 dia' : `há 
                     >
                         <div class="min-w-0 flex-1">
                             <p class="truncate font-semibold text-fg">{{ c.nome }}</p>
-                            <p class="truncate text-sm text-fg-muted">{{ c.email }} · {{ c.telefone }}</p>
+                            <p class="truncate text-sm text-fg-muted">{{ [c.email, c.telefone, c.ramo].filter(Boolean).join(' · ') }}</p>
                             <p class="mt-1 text-xs text-fg-subtle">{{ c.origem }}</p>
                             <p v-if="c.trecho" class="mt-2 line-clamp-2 text-sm text-fg-muted">{{ c.trecho }}</p>
                         </div>

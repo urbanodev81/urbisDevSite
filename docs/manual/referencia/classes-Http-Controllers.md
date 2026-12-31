@@ -46,11 +46,12 @@ A pergunta da demonstração "Pergunte aos dados". Só responde a quem passou pe
 
 ### DemoLeadController
 
-`DemoLeadController.php:25`
+`DemoLeadController.php:31`
 
 O formulário na frente de uma demonstração com `pede_contato` (decisão do Ricardo, 11/10/2026): nome, e-mail e telefone, com o nosso captcha. Vira lead na caixa da casa e libera a ferramenta para ESTA sessão.
 
-- Rotas: `POST /demonstracoes/{slug}/liberar` → `store()`
+- Rotas: `POST /demonstracoes/{slug}/liberar` → `store()`, `GET /demonstracoes/chamados/entrar` → `entrarNosChamados()`
+- `entrarNosChamados()`: Abre a central de chamados com um bilhete novo. É um GET à parte, e não o redirect do formulário, porque a CSP (`form-action 'self'`) barra o formulário que termina em outro endereço.
 
 ### ProfileController
 
@@ -210,7 +211,7 @@ A configuração do site (bloco 4a da 246, 06/11/2026; veio do Duo). A tela inte
 
 ### ContatoController
 
-`ContatoController.php:26`
+`ContatoController.php:27`
 
 Contatos do site (04/11/2026, bloco 2 da 246): quem escreveu pelo formulário ou abriu uma demonstração.
 

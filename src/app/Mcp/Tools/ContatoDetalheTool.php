@@ -55,6 +55,7 @@ class ContatoDetalheTool extends FerramentaDoPainel
             'nome' => $c->nome,
             'email' => $comContatos ? $c->email : null,
             'telefone' => $comContatos ? $c->telefone : null,
+            'ramo' => $c->ramo,
             'origem' => $c->origemLegivel(),
             'mensagem' => $c->mensagem,
             'status' => $c->status->rotulo(),

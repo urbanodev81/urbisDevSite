@@ -30,7 +30,7 @@ class CaixaDeContatos
     public function __construct(private readonly OutboxDoSocrates $outbox) {}
 
     /**
-     * @param  array{origem: string, nome: string, email: string, telefone: string, mensagem?: ?string, demo?: ?string, texto?: ?string}  $dados
+     * @param  array{origem: string, nome: string, email: ?string, telefone: ?string, ramo?: ?string, mensagem?: ?string, demo?: ?string, texto?: ?string}  $dados
      */
     public function guardar(array $dados): ?Contato
     {
@@ -42,6 +42,7 @@ class CaixaDeContatos
                 'nome' => $dados['nome'],
                 'email' => $dados['email'],
                 'telefone' => $dados['telefone'],
+                'ramo' => $dados['ramo'] ?? null,
                 'mensagem' => $dados['mensagem'] ?? null,
                 // Só chega aqui quem marcou o aceite: o `consent` é `accepted` na validação.
                 'consentimento_em' => now(),
@@ -79,7 +80,8 @@ class CaixaDeContatos
             $linha = $this->outbox->registrar(OutboxDoSocrates::LEAD_RECEBIDO, [
                 'id' => $contato->uuid,
                 'origem' => $contato->origem,
-                'origem_legivel' => $contato->origemLegivel(),
+                // O ramo vai junto da origem: é o campo que o card de lá já mostra.
+                'origem_legivel' => mb_substr($contato->origemLegivel().($contato->ramo ? ' (atende: '.$contato->ramo.')' : ''), 0, 255),
                 'demo' => $contato->demo,
                 'texto' => $contato->texto,
                 'nome' => $contato->nome,

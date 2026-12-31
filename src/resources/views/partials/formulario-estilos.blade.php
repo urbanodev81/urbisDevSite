@@ -6,9 +6,9 @@
         .field label { font-size: .9rem; font-weight: 600; color: var(--text-hi); }
         /* `--border-input`, não `--line`: ver o comentário do token. A borda
            tênue do card não serve para dizer onde se digita. */
-        .field input, .field textarea { background: var(--ink-900); border: 1px solid var(--border-input); border-radius: var(--r-btn); padding: 12px 14px; color: var(--text-hi); font: inherit; font-size: 1rem; transition: border-color .16s ease-out; width: 100%; }
+        .field input, .field textarea, .field select { background: var(--ink-900); border: 1px solid var(--border-input); border-radius: var(--r-btn); padding: 12px 14px; color: var(--text-hi); font: inherit; font-size: 1rem; transition: border-color .16s ease-out; width: 100%; }
         .field input::placeholder, .field textarea::placeholder { color: var(--text-low); }
-        .field input:focus, .field textarea:focus { outline: none; border-color: var(--amber-500); }
+        .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--amber-500); }
         .field textarea { min-height: 130px; resize: vertical; }
         .field-row { display: grid; gap: 18px; }
         @media (min-width: 560px) { .field-row { grid-template-columns: 1fr 1fr; } }

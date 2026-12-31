@@ -53,8 +53,9 @@ const campo = 'min-h-[44px] w-full rounded-md border-line-input bg-surface text-
                 <p v-else class="mt-2 text-sm text-fg-muted">Sem recado: deixou o contato para abrir a demonstração.</p>
 
                 <dl class="mt-6 grid gap-3 text-sm sm:grid-cols-2">
-                    <div><dt class="text-fg-subtle">E-mail</dt><dd class="break-all text-fg">{{ contato.email }}</dd></div>
-                    <div><dt class="text-fg-subtle">Telefone</dt><dd class="text-fg">{{ contato.telefone }}</dd></div>
+                    <div v-if="contato.email"><dt class="text-fg-subtle">E-mail</dt><dd class="break-all text-fg">{{ contato.email }}</dd></div>
+                    <div v-if="contato.telefone"><dt class="text-fg-subtle">Telefone</dt><dd class="text-fg">{{ contato.telefone }}</dd></div>
+                    <div v-if="contato.ramo"><dt class="text-fg-subtle">O que a empresa atende</dt><dd class="text-fg">{{ contato.ramo }}</dd></div>
                     <div>
                         <dt class="text-fg-subtle">Consentimento</dt>
                         <dd class="text-fg">{{ contato.consentimento ? `Aceitou em ${contato.consentimento}` : 'Não registrado' }}</dd>
@@ -68,11 +69,11 @@ const campo = 'min-h-[44px] w-full rounded-md border-line-input bg-surface text-
                 </dl>
 
                 <div class="mt-6 flex flex-wrap gap-2">
-                    <a :href="`mailto:${contato.email}`"><SecondaryButton type="button"><Mail class="h-4 w-4" aria-hidden="true" />Responder por e-mail</SecondaryButton></a>
+                    <a v-if="contato.email" :href="`mailto:${contato.email}`"><SecondaryButton type="button"><Mail class="h-4 w-4" aria-hidden="true" />Responder por e-mail</SecondaryButton></a>
                     <a v-if="contato.whatsapp" :href="`https://wa.me/${contato.whatsapp}`" target="_blank" rel="noopener">
                         <SecondaryButton type="button"><MessageCircle class="h-4 w-4" aria-hidden="true" />WhatsApp</SecondaryButton>
                     </a>
-                    <a :href="`tel:${contato.telefone}`"><SecondaryButton type="button"><Phone class="h-4 w-4" aria-hidden="true" />Ligar</SecondaryButton></a>
+                    <a v-if="contato.telefone" :href="`tel:${contato.telefone}`"><SecondaryButton type="button"><Phone class="h-4 w-4" aria-hidden="true" />Ligar</SecondaryButton></a>
                 </div>
             </section>
 

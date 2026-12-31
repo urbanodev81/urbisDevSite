@@ -159,6 +159,26 @@
         </svg>
         @break
 
+    @case('chamados')
+        {{-- A fila: o chamado do meio passa de em aberto a atendido. --}}
+        <svg {!! $vb !!} class="mini-svg" aria-hidden="true" focusable="false">
+            @foreach ([['Impressora parada', 'var(--serie-2)'], ['Rede caindo', 'var(--serie-1)'], ['Computador novo', 'var(--serie-3)']] as $i => [$rot, $cor])
+                <rect x="40" y="{{ 10 + $i * 35 }}" width="240" height="29" rx="6" class="mini-linha"/>
+                @if ($i === 1)
+                    <rect x="41" y="{{ 11 + $i * 35 }}" width="238" height="27" rx="5" class="c mini-destaque"/>
+                @endif
+                <circle cx="56" cy="{{ 24.5 + $i * 35 }}" r="5" style="fill: {{ $cor }}"/>
+                <text x="70" y="{{ 28.5 + $i * 35 }}" class="mini-txt forte">{{ $rot }}</text>
+                @if ($i === 1)
+                    <text x="268" y="{{ 28.5 + $i * 35 }}" text-anchor="end" class="mini-txt c mini-antes">aberto</text>
+                    <text x="268" y="{{ 28.5 + $i * 35 }}" text-anchor="end" class="mini-txt forte c mini-depois">atendido</text>
+                @else
+                    <text x="268" y="{{ 28.5 + $i * 35 }}" text-anchor="end" class="mini-txt">{{ $i ? 'na bancada' : 'em 2 h' }}</text>
+                @endif
+            @endforeach
+        </svg>
+        @break
+
     @case('pergunte')
         <svg {!! $vb !!} class="mini-svg" aria-hidden="true" focusable="false">
             <rect x="150" y="12" width="130" height="26" rx="13" class="c mini-balao eu"/>

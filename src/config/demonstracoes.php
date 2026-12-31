@@ -128,4 +128,21 @@ return [
         'oculta_se_nao_pronta' => true,
     ],
 
+    /*
+     * O sistema de verdade, rodando em outro endereço (30/12/2026, pendência
+     * 324). A ficha fica aqui; quem passa por ela ganha um bilhete assinado e
+     * abre lá um espaço só dele, apagado em 24 horas
+     * (`App\Support\DemonstracaoDeChamados`). Sem nome de produto. Sem
+     * `DEMO_CHAMADOS_URL` e `DEMO_CHAMADOS_SEGREDO` ela some da lista e dá 404.
+     */
+    'chamados' => [
+        'titulo' => 'Central de chamados',
+        'tipo' => 'Sistema completo',
+        'resumo' => 'Abra um chamado como cliente, atenda como técnico e acompanhe os prazos como gestor. O espaço é só seu e se apaga em 24 horas.',
+        'assunto' => 'a central de chamados',
+        'pronta' => filled(env('DEMO_CHAMADOS_URL')) && filled(env('DEMO_CHAMADOS_SEGREDO')),
+        'pede_contato' => true,
+        'oculta_se_nao_pronta' => true,
+    ],
+
 ];

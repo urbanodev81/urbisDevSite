@@ -2,7 +2,7 @@
 
 > Gerado por `docs/manual/gerar-referencia.py`. Não edite: mude o comentário no código e rode de novo.
 
-24 classes. Índice geral em [README.md](README.md).
+25 classes. Índice geral em [README.md](README.md).
 
 Pastas: [app/Support](#appsupport) · [app/Support/Alertas](#appsupportalertas) · [app/Support/Auditoria](#appsupportauditoria) · [app/Support/Avisos](#appsupportavisos) · [app/Support/Captcha](#appsupportcaptcha) · [app/Support/Contatos](#appsupportcontatos) · [app/Support/Financeiro](#appsupportfinanceiro) · [app/Support/Security](#appsupportsecurity)
 
@@ -34,6 +34,17 @@ Dados públicos brasileiros para as demonstrações (20/10/2026): CEP (ViaCEP, c
 - Outros métodos: `cep()`, `feriados()`, `cnpjValido()`
 - Usada por: `DemoDadosController`, `routes/web.php`
 
+### DemonstracaoDeChamados
+
+`DemonstracaoDeChamados.php:21`
+
+A porta da demonstração "Central de chamados" (30/12/2026, pendência 324).
+
+- `enderecoDeEntrada()`: Endereço de entrada com um bilhete novo.
+- `ramoLegivel()`: O ramo como o painel mostra: o rótulo da lista ou o que a pessoa escreveu em "Outro".
+- Outros métodos: `configurada()`
+- Usada por: `DemoLeadController`, `config/demonstracoes.php`
+
 ### LancamentosDoSite
 
 `LancamentosDoSite.php:28`
@@ -62,7 +73,7 @@ Nome legível de um perfil.
 
 - Métodos: `rotulo()`, `descricao()`
 - Usada por: `CriarUsuario`, `HandleInertiaRequests`, `User`, `UsuarioController`, `database/seeders/PerfisESeguranca.php`
-- Testes: `AparelhoConfiavelTest`, `AvisoAoOperadorTest`, `BlogNoBancoTest`, `CaixaDoPainelTest` e mais 15
+- Testes: `AparelhoConfiavelTest`, `AvisoAoOperadorTest`, `BlogNoBancoTest`, `CaixaDoPainelTest` e mais 16
 
 ### PerguntasDoSite
 

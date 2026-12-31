@@ -2,7 +2,7 @@
 
 > Gerado por `docs/manual/gerar-referencia.py`. Não edite: mude o comentário no código e rode de novo.
 
-113 rotas. "Proteção" lista só o que muda o acesso (login, permissão, limite, assinatura).
+114 rotas. "Proteção" lista só o que muda o acesso (login, permissão, limite, assinatura).
 
 ## blog
 
@@ -33,6 +33,7 @@
 | GET | `/demonstracoes/dados/cnpj/{cnpj}` | `DemoDadosController` `cnpj()` | limite 30,1,dados |
 | GET | `/demonstracoes/dados/feriados` | `DemoDadosController` `feriados()` | limite 30,1,dados |
 | POST | `/demonstracoes/{slug}/liberar` | `DemoLeadController` `store()` | limite 10,1 |
+| GET | `/demonstracoes/chamados/entrar` | `DemoLeadController` `entrarNosChamados()` | limite 6,1,demo-chamados |
 | POST | `/demonstracoes/pergunte/perguntar` | `DemoIaController` `perguntar()` | limite 10,1 |
 
 ## painel

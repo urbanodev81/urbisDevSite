@@ -43,6 +43,15 @@ final class DemonstracaoDeChamados
         return filled(config('demo_chamados.url')) && filled(config('demo_chamados.segredo'));
     }
 
+    /** O resumo do contato, para contar entradas por dia sem guardar o contato na conta. */
+    public static function quem(?string $email, ?string $telefone): string
+    {
+        $digitos = (string) preg_replace('/\D/', '', (string) $telefone);
+        $digitos = strlen($digitos) > 11 && str_starts_with($digitos, '55') ? substr($digitos, 2) : $digitos;
+
+        return hash_hmac('sha256', $email !== null ? mb_strtolower(trim($email)) : $digitos, (string) config('app.key'));
+    }
+
     /** Endereço de entrada com um bilhete novo. */
     public static function enderecoDeEntrada(): string
     {

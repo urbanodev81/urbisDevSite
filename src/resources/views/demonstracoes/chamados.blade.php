@@ -44,6 +44,7 @@
             <section class="demo-cartao demo-porta" id="ferramenta" aria-labelledby="ch-pronto-h">
                 <h2 id="ch-pronto-h">Seu espaço está liberado</h2>
                 <p>Ele é só seu: ninguém mais vê o que você fizer, e tudo é apagado em 24 horas. Não escreva dados reais. Cada vez que você abrir por aqui, começa um espaço novo.</p>
+                @if (session('demo_cheia')) <p role="alert"><strong>{{ session('demo_cheia') }}</strong></p> @endif
                 <a class="btn btn-primary" href="{{ route('demonstracao.chamados.entrar') }}" rel="nofollow">Entrar na central de chamados</a>
             </section>
         @else

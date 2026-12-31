@@ -102,6 +102,29 @@ it('o bilhete segue o formato combinado e não leva dado de ninguém', function 
     expect($this->get('/demonstracoes/chamados/entrar')->headers->get('Location'))->not->toBe($destino);
 });
 
+it('cada contato abre 5 espaços por dia, mesmo em outra sessão', function () {
+    enviarFicha();
+    foreach (range(1, 5) as $i) {
+        expect($this->get('/demonstracoes/chamados/entrar')->headers->get('Location'))->toStartWith('https://demo.teste/');
+    }
+    $this->travel(2)->minutes();
+    $this->get('/demonstracoes/chamados/entrar')->assertRedirect('/demonstracoes/chamados#ferramenta');
+    $this->get('/demonstracoes/chamados')->assertSee('Você já abriu 5 espaços hoje');
+
+    $this->flushSession();
+    enviarFicha(['contato' => 'RITA@exemplo.com'])->assertSessionHasNoErrors();
+    $this->get('/demonstracoes/chamados/entrar')->assertRedirect('/demonstracoes/chamados#ferramenta');
+
+    $this->flushSession();
+    enviarFicha(['contato' => 'outra@exemplo.com']);
+    expect($this->get('/demonstracoes/chamados/entrar')->headers->get('Location'))->toStartWith('https://demo.teste/');
+
+    $this->travel(25)->hours();
+    $this->flushSession();
+    enviarFicha();
+    expect($this->get('/demonstracoes/chamados/entrar')->headers->get('Location'))->toStartWith('https://demo.teste/');
+});
+
 it('o painel abre e exporta quem deixou só o WhatsApp', function () {
     $this->seed(PerfisESeguranca::class);
     enviarFicha(['contato' => '(21) 99999-0000']);

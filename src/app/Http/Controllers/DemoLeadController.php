@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Alertas\EmailFormatado;
 use App\Models\Contato;
-use App\Support\Captcha\Altcha;
+use App\Support\Alertas\EmailFormatado;
 use App\Support\Avisos\SinaisDoLogin;
+use App\Support\Captcha\Altcha;
 use App\Support\Contatos\CaixaDeContatos;
 use App\Support\DemonstracaoDeChamados;
 use App\Support\PergunteAosDados;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 
 /**
@@ -32,6 +33,9 @@ class DemoLeadController extends Controller
 {
     /** O mesmo lead não vira dois e-mails se a pessoa reenviar (ver ContactController). */
     private const JANELA_REPETICAO = 300;
+
+    /** Cada entrada abre um espaço novo do outro lado, e as vagas são de todos. */
+    private const ENTRADAS_POR_DIA = 5;
 
     public function store(Request $request, Altcha $captcha, PergunteAosDados $ponte, CaixaDeContatos $caixa, string $slug)
     {
@@ -75,6 +79,10 @@ class DemoLeadController extends Controller
             $request->session()->put('demo_visitante', $visitante);
         }
 
+        if ($slug === DemonstracaoDeChamados::DEMO) {
+            $request->session()->put('demo_chamados_quem', DemonstracaoDeChamados::quem($validated['email'], $validated['phone']));
+        }
+
         $liberadas = (array) $request->session()->get('demos_liberadas', []);
         $request->session()->put('demos_liberadas', array_values(array_unique([...$liberadas, $slug])));
 
@@ -92,6 +100,14 @@ class DemoLeadController extends Controller
 
         if (! in_array(DemonstracaoDeChamados::DEMO, (array) $request->session()->get('demos_liberadas', []), true)) {
             return redirect('/demonstracoes/'.DemonstracaoDeChamados::DEMO.'#porta');
+        }
+
+        // Por contato, e não por sessão: abrir outra aba anônima não zera a conta.
+        $quem = 'demo-chamados:'.$request->session()->get('demo_chamados_quem', $request->session()->getId());
+
+        if (! RateLimiter::attempt($quem, self::ENTRADAS_POR_DIA, fn () => true, 86400)) {
+            return redirect('/demonstracoes/'.DemonstracaoDeChamados::DEMO.'#ferramenta')
+                ->with('demo_cheia', 'Você já abriu '.self::ENTRADAS_POR_DIA.' espaços hoje. O último continua valendo na aba em que você entrou. Se precisar de mais, fale com a gente.');
         }
 
         return redirect()->away(DemonstracaoDeChamados::enderecoDeEntrada())

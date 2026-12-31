@@ -36,6 +36,7 @@ lançou. Não crie número de versão nem date release por conta própria.
   Quem preenche entra num espaço só seu, com dados inventados, apagado em 24
   horas. O contato aparece em Contatos, com o ramo. Só aparece no site depois de
   configurada no servidor.
+  Cada contato abre até 5 espaços por dia.
 - **O Claude lê o painel** (18/12/2026). Servidor MCP só leitura, aberto só
   pelo ssh da VPS (nenhum endereço novo na internet): contatos, visitas, o que
   está no site (serviços, banner, perguntas, trabalhos) e o blog. Cada consulta

@@ -223,6 +223,8 @@ o do molde "site pequeno" (Duo/Girls/WJ), e o painel veio de lá:
   fora = nenhum aviso) e a janela vem da rota do pacote, dentro da CSP. Cores pelos tokens, no layout. Exige o pacote **0.2.2+**:
   este site roda em `America/Sao_Paulo`, e até a 0.2.1 o aviso saía 3 h depois. Sem o painel:
   `php artisan aviso-no-site:gravar --listar` (simula sem `--executar`; não leva imagem).
+  A leitura vale 60 s em cache e desiste em 2 s (banco lento não segura o site); gravar limpa na hora. A trilha de
+  auditoria entra pelos eventos do model do pacote (`App\Models\AvisoDoSite`, ligado no `AppServiceProvider`).
 - **Configuração do site (bloco 4a, 06/11/2026).** Catálogo em
   `App\Support\ConfiguracaoDoSite` (veio do Duo): chave fora dele não existe.
   Nas views, `{{ $site('contato.email') }}` (compartilhado no

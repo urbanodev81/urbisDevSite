@@ -161,6 +161,10 @@ trait Auditable
             return null;
         }
 
+        if ($valor instanceof \BackedEnum) {
+            return (string) $valor->value;
+        }
+
         if (is_bool($valor)) {
             return $valor ? 'sim' : 'não';
         }

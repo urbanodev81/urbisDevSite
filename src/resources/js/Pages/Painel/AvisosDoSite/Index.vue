@@ -116,8 +116,20 @@ const salvar = () => {
     form.post(editando.value ? route('painel.avisos-do-site.update', editando.value.uuid) : route('painel.avisos-do-site.store'), opcoes);
 };
 
-const alternar = (a) => router.patch(route('painel.avisos-do-site.alternar', a.uuid), {}, { preserveScroll: true });
-const arquivar = (a) => router.delete(route('painel.avisos-do-site.destroy', a.uuid), { preserveScroll: true, onSuccess: limpar });
+// Manda o estado que a pessoa pediu, e o formulário aberto acompanha: sem isso,
+// salvar depois de desligar pela lista religava o aviso.
+const alternar = (a) => {
+    const ativo = !a.ativo;
+    router.patch(route('painel.avisos-do-site.alternar', a.uuid), { ativo }, {
+        preserveScroll: true,
+        onSuccess: () => { if (editando.value?.uuid === a.uuid) form.ativo = ativo; },
+    });
+};
+// Só limpa o formulário se o arquivado é o que está aberto nele.
+const arquivar = (a) => router.delete(route('painel.avisos-do-site.destroy', a.uuid), {
+    preserveScroll: true,
+    onSuccess: () => { if (editando.value?.uuid === a.uuid) limpar(); },
+});
 const restaurar = (a) => router.post(route('painel.avisos-do-site.restore', a.uuid), {}, { preserveScroll: true });
 
 // Prévia: o painel do visitante com o que está no formulário.

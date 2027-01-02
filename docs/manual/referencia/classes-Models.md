@@ -2,7 +2,7 @@
 
 > Gerado por `docs/manual/gerar-referencia.py`. Não edite: mude o comentário no código e rode de novo.
 
-15 classes. Índice geral em [README.md](README.md).
+16 classes. Índice geral em [README.md](README.md).
 
 ## app/Models
 
@@ -29,7 +29,18 @@ Uma linha da trilha de alterações. Só nasce e é lida — **nunca é alterada
 - `tipoLegivel()`: "Show", "Integrante" — o nome curto, para a tela.
 - Outros métodos: `nomeDoAutor()`
 - Usada por: `Auditable`, `AuditoriaController`, `ExpurgarPorRetencao`, `PainelController`
-- Testes: `BlogNoBancoTest`, `CaixaDoPainelTest`, `ConfiguracaoDoSiteTest`, `FinanceiroTest` e mais 5
+- Testes: `AvisosDoSiteTest`, `BlogNoBancoTest`, `CaixaDoPainelTest`, `ConfiguracaoDoSiteTest` e mais 6
+
+### AvisoDoSite
+
+`AvisoDoSite.php:16` · estende `AvisoNoSite`
+
+A trilha de auditoria dos avisos do site (293). Só isso: quem grava é sempre o `GravarAviso` do pacote, que cria o model DELE, e por isso estender com `Auditable` (como no Financeiro) não bastaria. O `AppServiceProvider` ouve os eventos do model do pacote e chama `auditar()`, que copia o estado para cá.
+
+- Tabela: [`avisos_no_site`](banco.md#avisos_no_site)
+- Métodos: `auditar()`
+- Usada por: `AppServiceProvider`
+- Testes: `AvisosDoSiteTest`
 
 ### BlogComentario
 

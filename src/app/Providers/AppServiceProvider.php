@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\AvisoDoSite;
 use App\Models\User;
 use App\Support\Avisos\EventoDoSistema;
 use App\Support\Avisos\IpsDeAcesso;
+use App\Support\AvisosDoSite;
 use App\Support\Security\AlertaDeSeguranca;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use UrbanoDev\AvisoNoSite\Models\AvisoNoSite;
 
 /**
  * Eventos do login do painel (03/11/2026, pendência 246), no formato do molde.
@@ -33,6 +36,15 @@ class AppServiceProvider extends ServiceProvider
         // Visitas do site (263, 09/11/2026): número agregado, sem dado de
         // ninguém. Vê quem cuida dos contatos ou do site — os dois perfis.
         \Illuminate\Support\Facades\Gate::define('visitas.ver', fn (User $u) => $u->can('leads.ver') || $u->can('configuracoes.gerenciar'));
+
+        // Avisos do site (293): o model é do pacote, então a trilha e a limpeza
+        // do cache entram pelos eventos dele. Vale também para o comando.
+        AvisoNoSite::created(fn (AvisoNoSite $a) => AvisoDoSite::auditar($a, 'criado'));
+        AvisoNoSite::updated(fn (AvisoNoSite $a) => AvisoDoSite::auditar($a, 'alterado'));
+        AvisoNoSite::deleted(fn (AvisoNoSite $a) => AvisoDoSite::auditar($a, 'removido'));
+        AvisoNoSite::restored(fn (AvisoNoSite $a) => AvisoDoSite::auditar($a, 'restaurado'));
+        AvisoNoSite::saved(fn () => AvisosDoSite::esquecer());
+        AvisoNoSite::deleted(fn () => AvisosDoSite::esquecer());
 
         // Conta travada por senha errada (LoginRequest): um aviso ao operador
         // por e-mail+IP a cada 15 min. Pode ser o dono esquecido — ou força bruta.

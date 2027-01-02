@@ -74,7 +74,11 @@ it('edita, desliga, arquiva e restaura sem apagar', function () {
         ->assertSessionHasNoErrors();
     expect($aviso->fresh()->versao)->toBe(2);
 
-    $this->patch("/painel/site/avisos/{$aviso->uuid}/alternar");
+    $this->patch("/painel/site/avisos/{$aviso->uuid}/alternar", ['ativo' => false]);
+    expect($aviso->fresh()->ativo)->toBeFalse();
+
+    // A segunda aba, que ainda mostra "Desligar", não pode religar.
+    $this->patch("/painel/site/avisos/{$aviso->uuid}/alternar", ['ativo' => false]);
     expect($aviso->fresh()->ativo)->toBeFalse();
 
     $this->delete("/painel/site/avisos/{$aviso->uuid}");
@@ -149,4 +153,60 @@ it('o aviso com imagem própria leva a arte e a descrição ao site', function (
 
     auth()->logout();
     expect($this->get('/')->getContent())->toContain('Fogos sobre a cidade')->toContain('"largura":1200');
+});
+
+it('texto no limite com quebras de linha do navegador é aceito, e salvar igual não sobe a versão', function () {
+    $this->actingAs(contaDoAviso(Perfis::ADMINISTRADOR));
+    $texto = str_repeat('a', 593)."\n\n\n\n\nbb";
+    $aviso = avisoNoAr(['texto' => $texto]);
+
+    $this->post("/painel/site/avisos/{$aviso->uuid}", [
+        'titulo' => $aviso->titulo, 'texto' => str_replace("\n", "\r\n", $texto), 'ativo' => 1, 'frequencia' => 'intervalo',
+    ])->assertSessionHasNoErrors();
+
+    expect($aviso->fresh()->texto)->toBe($texto)->and($aviso->fresh()->versao)->toBe(1);
+});
+
+it('criar, mudar, arquivar e restaurar ficam na trilha de auditoria', function () {
+    $conta = contaDoAviso(Perfis::ADMINISTRADOR);
+    $this->actingAs($conta);
+    $aviso = avisoNoAr();
+    $trilha = fn () => App\Models\Auditoria::where('auditavel_type', App\Models\AvisoDoSite::class)->where('auditavel_id', $aviso->id);
+
+    $this->post("/painel/site/avisos/{$aviso->uuid}", ['titulo' => 'Novo', 'texto' => $aviso->texto, 'ativo' => 1, 'frequencia' => 'sempre'])
+        ->assertSessionHasNoErrors();
+    $this->delete("/painel/site/avisos/{$aviso->uuid}");
+    $this->post("/painel/site/avisos/{$aviso->uuid}/restaurar");
+
+    $titulo = $trilha()->where('campo', 'titulo')->sole();
+    expect([$titulo->de, $titulo->para, $titulo->user_id])->toBe(['Recesso de fim de ano', 'Novo', $conta->id]);
+    $frequencia = $trilha()->where('campo', 'frequencia')->sole();
+    expect([$frequencia->de, $frequencia->para])->toBe(['intervalo', 'sempre']);
+    expect($trilha()->pluck('evento')->unique()->all())->toContain('criado', 'alterado', 'removido', 'restaurado');
+
+    $this->get('/painel/auditoria')->assertOk();
+});
+
+it('a visita seguinte não consulta o banco, e gravar limpa na hora', function () {
+    $consultas = 0;
+    Illuminate\Support\Facades\DB::listen(function ($q) use (&$consultas) {
+        $consultas += str_contains($q->sql, 'avisos_no_site') && str_starts_with($q->sql, 'select') ? 1 : 0;
+    });
+
+    $this->get('/')->assertOk();
+    $this->get('/')->assertOk();
+    expect($consultas)->toBe(1);
+
+    $aviso = avisoNoAr();
+    expect($this->get('/')->getContent())->toContain('aviso-no-site-dados');
+
+    $aviso->update(['ativo' => false]);
+    expect($this->get('/')->getContent())->not->toContain('aviso-no-site-dados');
+});
+
+it('com o banco travado, só uma visita espera; as outras abrem sem aviso', function () {
+    avisoNoAr();
+    Illuminate\Support\Facades\Cache::put('avisos-do-site.consultando', true, 60);
+
+    expect($this->get('/')->assertOk()->getContent())->not->toContain('aviso-no-site-dados');
 });

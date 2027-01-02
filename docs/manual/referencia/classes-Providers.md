@@ -8,7 +8,7 @@
 
 ### AppServiceProvider
 
-`AppServiceProvider.php:20`
+`AppServiceProvider.php:23`
 
 Eventos do login do painel (03/11/2026, pendência 246), no formato do molde.
 

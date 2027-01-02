@@ -10,12 +10,12 @@ Pastas: [app/Support](#appsupport) · [app/Support/Alertas](#appsupportalertas) 
 
 ### AvisosDoSite
 
-`AvisosDoSite.php:17`
+`AvisosDoSite.php:23`
 
 Os avisos que abrem para o visitante (pacote `urbanodev/aviso-no-site`, 293).
 
-- Métodos: `noAr()`
-- Usada por: `AvisoDoSiteController`
+- Métodos: `noAr()`, `esquecer()`
+- Usada por: `AppServiceProvider`, `AvisoDoSiteController`
 
 ### ConfiguracaoDoSite
 
@@ -205,7 +205,7 @@ Trilha de alterações. Pendura nos eventos do Eloquent e grava quem mudou o qu�
 
 - Ligações: `auditorias()` morphMany `Auditoria`
 - Métodos: `bootAuditable()`
-- Usada por: `BlogComentario`, `Compromisso`, `Configuracao`, `Contato`, `Lancamento`, `PagamentoDeCompromisso` e mais 4
+- Usada por: `AvisoDoSite`, `BlogComentario`, `Compromisso`, `Configuracao`, `Contato`, `Lancamento` e mais 5
 
 ## app/Support/Avisos
 

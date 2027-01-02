@@ -190,7 +190,7 @@ A trilha de alterações, só de leitura. Não há ação nenhuma nesta tela, e 
 Site › Avisos (293, ADR 0008 do Sócrates; aqui desde 01/01/2027). O recado que abre numa janela para quem visita o site (datas, recesso). Veio da WJ. Toda gravação passa pelo `GravarAviso` do pacote `urbanodev/aviso-no-site`, o mesmo do comando `aviso-no-site:gravar`. Site de um dono só: escopo nulo. Quem lê para o site é `App\Support\AvisosDoSite`.
 
 - Rotas: `GET /painel/site/avisos` → `index()`, `POST /painel/site/avisos` → `store()`, `POST /painel/site/avisos/{aviso}` → `update()`, `PATCH /painel/site/avisos/{aviso}/alternar` → `alternar()`, `DELETE /painel/site/avisos/{aviso}` → `destroy()`, `POST /painel/site/avisos/{aviso}/restaurar` → `restore()`
-- `alternar()`: Liga ou desliga sem abrir o formulário (não muda a versão).
+- `alternar()`: Liga ou desliga sem abrir o formulário (não muda a versão). O botão diz o estado que quer: inverter o do banco religaria o aviso numa aba antiga.
 
 ### BlogPreviaController
 

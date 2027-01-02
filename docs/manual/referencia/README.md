@@ -10,7 +10,7 @@ Para entender como as peças se juntam, leia antes [`../01-como-funciona.md`](..
 |---|---|
 | Laravel | v13.40.0 |
 | PHP exigido | ^8.4 |
-| Classes em `src/app/` | 107 (90% com comentário) |
+| Classes em `src/app/` | 108 (90% com comentário) |
 | Páginas e componentes Vue | 52 |
 | Views Blade | 43 |
 | Migrations | 26 |
@@ -30,7 +30,7 @@ Para entender como as peças se juntam, leia antes [`../01-como-funciona.md`](..
 | [classes-Jobs.md](classes-Jobs.md) | 1 classe de `app/Jobs` |
 | [classes-Mail.md](classes-Mail.md) | 1 classe de `app/Mail` |
 | [classes-Mcp.md](classes-Mcp.md) | 8 classes de `app/Mcp` |
-| [classes-Models.md](classes-Models.md) | 15 classes de `app/Models` |
+| [classes-Models.md](classes-Models.md) | 16 classes de `app/Models` |
 | [classes-Providers.md](classes-Providers.md) | 1 classe de `app/Providers` |
 | [classes-Rules.md](classes-Rules.md) | 1 classe de `app/Rules` |
 | [classes-Services.md](classes-Services.md) | 4 classes de `app/Services` |

@@ -75,7 +75,7 @@ class AvisoDoSiteController extends Controller
     public function store(Request $request, GravarAviso $gravar): RedirectResponse
     {
         $this->validarArquivo($request);
-        $gravar(null, $request->except('imagem'), null, $request->file('imagem'), Origem::Cliente, $request->user()->id);
+        $gravar(null, $this->dados($request), null, $request->file('imagem'), Origem::Cliente, $request->user()->id);
 
         return back()->with('sucesso', 'Aviso cadastrado.');
     }
@@ -83,15 +83,19 @@ class AvisoDoSiteController extends Controller
     public function update(Request $request, AvisoNoSite $aviso, GravarAviso $gravar): RedirectResponse
     {
         $this->validarArquivo($request);
-        $gravar($aviso, $request->except('imagem'), null, $request->file('imagem'), Origem::Cliente, $request->user()->id);
+        $gravar($aviso, $this->dados($request), null, $request->file('imagem'), Origem::Cliente, $request->user()->id);
 
         return back()->with('sucesso', 'Aviso atualizado.');
     }
 
-    /** Liga ou desliga sem abrir o formulário (não muda a versão). */
-    public function alternar(AvisoNoSite $aviso): RedirectResponse
+    /**
+     * Liga ou desliga sem abrir o formulário (não muda a versão). O botão diz o
+     * estado que quer: inverter o do banco religaria o aviso numa aba antiga.
+     */
+    public function alternar(Request $request, AvisoNoSite $aviso): RedirectResponse
     {
-        $aviso->update(['ativo' => ! $aviso->ativo]);
+        $request->validate(['ativo' => ['required', 'boolean']]);
+        $aviso->update(['ativo' => $request->boolean('ativo')]);
 
         return back()->with('sucesso', $aviso->ativo ? 'Aviso ligado.' : 'Aviso desligado.');
     }
@@ -108,6 +112,22 @@ class AvisoDoSiteController extends Controller
         AvisoNoSite::onlyTrashed()->where('uuid', $aviso)->firstOrFail()->restore();
 
         return back()->with('sucesso', 'Aviso restaurado.');
+    }
+
+    /**
+     * O formulário vai como multipart, e nele o navegador troca `\n` por `\r\n`:
+     * sem desfazer, o servidor conta mais letras que a tela e recusa no limite.
+     *
+     * @return array<string, mixed>
+     */
+    private function dados(Request $request): array
+    {
+        $dados = $request->except('imagem');
+        if (is_string($dados['texto'] ?? null)) {
+            $dados['texto'] = str_replace("\r\n", "\n", $dados['texto']);
+        }
+
+        return $dados;
     }
 
     /** `mimes` explícito e não só `image`: `image` aceita SVG. */

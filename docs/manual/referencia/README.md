@@ -10,12 +10,12 @@ Para entender como as peças se juntam, leia antes [`../01-como-funciona.md`](..
 |---|---|
 | Laravel | v13.40.0 |
 | PHP exigido | ^8.4 |
-| Classes em `src/app/` | 105 (90% com comentário) |
-| Páginas e componentes Vue | 51 |
-| Views Blade | 42 |
+| Classes em `src/app/` | 107 (90% com comentário) |
+| Páginas e componentes Vue | 52 |
+| Views Blade | 43 |
 | Migrations | 26 |
-| Arquivos de teste | 33 |
-| Rotas | 114 |
+| Arquivos de teste | 34 |
+| Rotas | 121 |
 
 ## Arquivos
 
@@ -24,7 +24,7 @@ Para entender como as peças se juntam, leia antes [`../01-como-funciona.md`](..
 | [classes-Blog.md](classes-Blog.md) | 3 classes de `app/Blog` |
 | [classes-Console.md](classes-Console.md) | 5 classes de `app/Console` |
 | [classes-Enums.md](classes-Enums.md) | 1 classe de `app/Enums` |
-| [classes-Http-Controllers.md](classes-Http-Controllers.md) | 35 classes de `app/Http/Controllers` |
+| [classes-Http-Controllers.md](classes-Http-Controllers.md) | 36 classes de `app/Http/Controllers` |
 | [classes-Http-Middleware.md](classes-Http-Middleware.md) | 3 classes de `app/Http/Middleware` |
 | [classes-Http-Requests.md](classes-Http-Requests.md) | 2 classes de `app/Http/Requests` |
 | [classes-Jobs.md](classes-Jobs.md) | 1 classe de `app/Jobs` |
@@ -34,7 +34,7 @@ Para entender como as peças se juntam, leia antes [`../01-como-funciona.md`](..
 | [classes-Providers.md](classes-Providers.md) | 1 classe de `app/Providers` |
 | [classes-Rules.md](classes-Rules.md) | 1 classe de `app/Rules` |
 | [classes-Services.md](classes-Services.md) | 4 classes de `app/Services` |
-| [classes-Support.md](classes-Support.md) | 25 classes de `app/Support` |
+| [classes-Support.md](classes-Support.md) | 26 classes de `app/Support` |
 | [telas.md](telas.md) | Páginas, componentes e views, e quem abre cada uma |
 | [banco.md](banco.md) | Tabelas, colunas e ligações |
 | [rotas.md](rotas.md) | Endereços, quem atende e a proteção |
@@ -45,9 +45,10 @@ Para entender como as peças se juntam, leia antes [`../01-como-funciona.md`](..
 
 Código compartilhado entre os sistemas. A fonte fica em `~/dev/UrbanoDev/pacotes/<nome>`, cada um com README.
 
+- `urbanodev/aviso-no-site` v0.2.2
 - `urbanodev/blog` v0.7.0
 - `urbanodev/financeiro` v0.1.0
-- `urbanodev/midia` v0.2.3
+- `urbanodev/midia` v0.2.4
 - `urbanodev/visitas` v0.1.0
 
 ## Sem comentário no código
@@ -56,7 +57,7 @@ Código compartilhado entre os sistemas. A fonte fica em `~/dev/UrbanoDev/pacote
 
 | Classe | Usada em | Arquivo |
 |---|---|---|
-| `Controller` | 34 | `src/app/Http/Controllers/Controller.php` |
+| `Controller` | 35 | `src/app/Http/Controllers/Controller.php` |
 | `AuthenticatedSessionController` | 1 | `src/app/Http/Controllers/Auth/AuthenticatedSessionController.php` |
 | `ConfirmablePasswordController` | 1 | `src/app/Http/Controllers/Auth/ConfirmablePasswordController.php` |
 | `NewPasswordController` | 1 | `src/app/Http/Controllers/Auth/NewPasswordController.php` |

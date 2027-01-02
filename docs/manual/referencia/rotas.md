@@ -2,7 +2,7 @@
 
 > Gerado por `docs/manual/gerar-referencia.py`. Não edite: mude o comentário no código e rode de novo.
 
-114 rotas. "Proteção" lista só o que muda o acesso (login, permissão, limite, assinatura).
+121 rotas. "Proteção" lista só o que muda o acesso (login, permissão, limite, assinatura).
 
 ## blog
 
@@ -94,6 +94,12 @@
 | PUT | `/painel/site/lancamentos/{lancamento}` | `LancamentoController` `update()` | login, `configuracoes.gerenciar`, limite 20,1 |
 | DELETE | `/painel/site/lancamentos/{lancamento}` | `LancamentoController` `destroy()` | login, `configuracoes.gerenciar` |
 | POST | `/painel/site/lancamentos/{lancamento}/mover` | `LancamentoController` `mover()` | login, `configuracoes.gerenciar` |
+| GET | `/painel/site/avisos` | `AvisoDoSiteController` `index()` | login, `configuracoes.gerenciar` |
+| POST | `/painel/site/avisos` | `AvisoDoSiteController` `store()` | login, `configuracoes.gerenciar`, limite 20,1 |
+| POST | `/painel/site/avisos/{aviso}` | `AvisoDoSiteController` `update()` | login, `configuracoes.gerenciar`, limite 20,1 |
+| PATCH | `/painel/site/avisos/{aviso}/alternar` | `AvisoDoSiteController` `alternar()` | login, `configuracoes.gerenciar` |
+| DELETE | `/painel/site/avisos/{aviso}` | `AvisoDoSiteController` `destroy()` | login, `configuracoes.gerenciar` |
+| POST | `/painel/site/avisos/{aviso}/restaurar` | `AvisoDoSiteController` `restore()` | login, `configuracoes.gerenciar` |
 | GET | `/painel/site/perguntas` | `PerguntaController` `index()` | login, `configuracoes.gerenciar` |
 | POST | `/painel/site/perguntas` | `PerguntaController` `store()` | login, `configuracoes.gerenciar` |
 | PUT | `/painel/site/perguntas/{pergunta}` | `PerguntaController` `update()` | login, `configuracoes.gerenciar` |
@@ -124,6 +130,7 @@
 
 | Método | Endereço | Atende | Proteção |
 |---|---|---|---|
+| GET | `/_aviso-no-site/{arquivo}` | `ArquivoDoPainel` |  |
 | GET | `/` | função no arquivo de rotas |  |
 | GET | `/como-trabalhamos` | função no arquivo de rotas |  |
 | GET | `/privacidade` | função no arquivo de rotas |  |

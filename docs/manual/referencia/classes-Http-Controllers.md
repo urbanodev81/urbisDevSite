@@ -2,7 +2,7 @@
 
 > Gerado por `docs/manual/gerar-referencia.py`. Não edite: mude o comentário no código e rode de novo.
 
-35 classes. Índice geral em [README.md](README.md).
+36 classes. Índice geral em [README.md](README.md).
 
 Pastas: [app/Http/Controllers](#apphttpcontrollers) · [app/Http/Controllers/Auth](#apphttpcontrollersauth) · [app/Http/Controllers/Auth/TwoFactor](#apphttpcontrollersauthtwofactor) · [app/Http/Controllers/Blog](#apphttpcontrollersblog) · [app/Http/Controllers/Painel](#apphttpcontrollerspainel)
 
@@ -18,7 +18,7 @@ Pastas: [app/Http/Controllers](#apphttpcontrollers) · [app/Http/Controllers/Aut
 
 `Controller.php:5` · classe abstrata
 
-- Usada por: `AparelhosConfiaveisController`, `AuditoriaController`, `AuthenticatedSessionController`, `BlogPreviaController`, `ComentarioController`, `ConfiguracaoController` e mais 28
+- Usada por: `AparelhosConfiaveisController`, `AuditoriaController`, `AuthenticatedSessionController`, `AvisoDoSiteController`, `BlogPreviaController`, `ComentarioController` e mais 29
 
 ### CspRelatoController
 
@@ -46,7 +46,7 @@ A pergunta da demonstração "Pergunte aos dados". Só responde a quem passou pe
 
 ### DemoLeadController
 
-`DemoLeadController.php:31`
+`DemoLeadController.php:32`
 
 O formulário na frente de uma demonstração com `pede_contato` (decisão do Ricardo, 11/10/2026): nome, e-mail e telefone, com o nosso captcha. Vira lead na caixa da casa e libera a ferramenta para ESTA sessão.
 
@@ -182,6 +182,15 @@ O que o leitor faz no fim de um texto do blog (bloco 3b da 246, 04/11/2026): con
 A trilha de alterações, só de leitura. Não há ação nenhuma nesta tela, e isso é a definição da coisa: trilha que a aplicação sabe editar não serve de trilha. O único caminho de saída daqui é o expurgo por retenção (`lgpd:expurgo`).
 
 - Rotas: `GET /painel/auditoria`
+
+### AvisoDoSiteController
+
+`AvisoDoSiteController.php:29`
+
+Site › Avisos (293, ADR 0008 do Sócrates; aqui desde 01/01/2027). O recado que abre numa janela para quem visita o site (datas, recesso). Veio da WJ. Toda gravação passa pelo `GravarAviso` do pacote `urbanodev/aviso-no-site`, o mesmo do comando `aviso-no-site:gravar`. Site de um dono só: escopo nulo. Quem lê para o site é `App\Support\AvisosDoSite`.
+
+- Rotas: `GET /painel/site/avisos` → `index()`, `POST /painel/site/avisos` → `store()`, `POST /painel/site/avisos/{aviso}` → `update()`, `PATCH /painel/site/avisos/{aviso}/alternar` → `alternar()`, `DELETE /painel/site/avisos/{aviso}` → `destroy()`, `POST /painel/site/avisos/{aviso}/restaurar` → `restore()`
+- `alternar()`: Liga ou desliga sem abrir o formulário (não muda a versão).
 
 ### BlogPreviaController
 

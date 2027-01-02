@@ -247,6 +247,17 @@
         }
     </style>
 
+    {{-- A janela de avisos (293, 01/01/2027) nas cores do site. O `!important`
+         vence a cor que o painel.js do pacote escreve no elemento: aqui ela
+         segue o tema. Sem aviso no ar, nada disto vai para a página. --}}
+    @php($avisosDoSite = \App\Support\AvisosDoSite::noAr())
+    @if ($avisosDoSite)
+    <style>
+        :root { --aviso-fundo: var(--surface); --aviso-texto: var(--fg); --aviso-suave: var(--fg-muted); --aviso-linha: var(--border); }
+        .avs-caixa { --avs-marca: var(--accent) !important; --avs-marca-texto: var(--fg-on-accent) !important; font-family: var(--font-body); }
+        .avs-titulo { font-family: var(--font-display); }
+    </style>
+    @endif
     @stack('estilos')
     @stack('head')
 </head>
@@ -458,5 +469,6 @@
     @include('partials.progresso-navegacao')
 
     @stack('scripts')
+    <x-aviso-no-site::painel :avisos="$avisosDoSite" :site="\App\Support\AvisosDoSite::CHAVE" :cor="\App\Support\AvisosDoSite::COR" nome="UrbisDev" />
 </body>
 </html>

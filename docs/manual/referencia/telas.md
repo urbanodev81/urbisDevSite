@@ -15,6 +15,7 @@ Coluna "Aberta por": a classe que chama `Inertia::render`.
 | `Auth/TwoFactorChallenge` | (título: Verificação em duas etapas) | `ShowTwoFactorChallengeController` |
 | `Error` | Tela de erro do site e do painel. ⚠️ Ela veio do BootHelpDesk junto com o resto do scaffold e ficou com o TEXTO dele: falava em "chamado removido" e assinava "BootHelpDesk" no topo, num site de banda. |  |
 | `Painel/Auditoria/Index` | (título: Trilha de alterações) | `AuditoriaController` |
+| `Painel/AvisosDoSite/Index` | Site › Avisos (293, ADR 0008 do Sócrates; aqui desde 01/01/2027, da WJ). | `AvisoDoSiteController` |
 | `Painel/Blog/Comentarios` | Comentários do blog (04/11/2026, bloco 3b da 246). Sem filtro, a tela é a FILA de moderação: os que aguardam, do mais antigo ao mais novo. Nada aparece no site sem passar por aqui. | `ComentarioController` |
 | `Painel/Blog/Editar` | Escrever e editar um texto do blog (bloco 3a da 246, 04/11/2026). Os campos são os do cabeçalho dos .md (`resources/blog/_MODELO.md`), com o mesmo significado. Publicar = tirar de rascunho; | `TextoController` |
 | `Painel/Blog/Index` | Blog no painel (bloco 3a da 246, 04/11/2026). Abas por situação; | `TextoController` |
@@ -41,28 +42,28 @@ Coluna "Aberta por": a classe que chama `Inertia::render`.
 
 | Arquivo | O que faz | Usado em |
 |---|---|---|
-| `Components/AbasDeArquivados.vue` | As duas abas de toda lista com lote: o que está em uso e o que foi arquivado. Arquivar não apaga — é aqui que a pessoa vê para onde foi. | 3 |
+| `Components/AbasDeArquivados.vue` | As duas abas de toda lista com lote: o que está em uso e o que foi arquivado. Arquivar não apaga — é aqui que a pessoa vê para onde foi. | 4 |
 | `Components/AcessibilidadeWidget.vue` | Painel de acessibilidade, com FAB próprio no canto inferior ESQUERDO. | — |
 | `Components/AppAlert.vue` | O recado de uma ação que já aconteceu. Mesmo nome e mesma API do `AppAlert` do SSB (`message`, `type`, `show`, `@close`) — nome diferente para a mesma coisa é o que impede a unificação depois, e é o defeito mais caro do… | 1 |
 | `Components/CaptchaWidget.vue` | O captcha do login do painel (03/11/2026): o MESMO Altcha auto-hospedado do formulário de contato — mesmo desafio (`/captcha/desafio`), mesma verificação (`App\Support\Captcha\Altcha`), e o script em… | 2 |
-| `Components/Checkbox.vue` |  | 6 |
-| `Components/Chip.vue` | Lista FECHADA de ícones (03/11/2026): o `import *` do molde levava a biblioteca inteira para o build (585 KB). Ícone novo = uma linha aqui. | 8 |
+| `Components/Checkbox.vue` |  | 7 |
+| `Components/Chip.vue` | Lista FECHADA de ícones (03/11/2026): o `import *` do molde levava a biblioteca inteira para o build (585 KB). Ícone novo = uma linha aqui. | 9 |
 | `Components/DangerButton.vue` | Ação destrutiva. | 3 |
-| `Components/EstadoVazio.vue` | Lista FECHADA (03/11/2026): o `import *` levava a biblioteca inteira. | 10 |
-| `Components/InputError.vue` |  | 17 |
-| `Components/InputLabel.vue` |  | 17 |
+| `Components/EstadoVazio.vue` | Lista FECHADA (03/11/2026): o `import *` levava a biblioteca inteira. | 11 |
+| `Components/InputError.vue` |  | 18 |
+| `Components/InputLabel.vue` |  | 18 |
 | `Components/Modal.vue` |  | — |
-| `Components/PageHeader.vue` | Cabeçalho de tela. Mesmo nome do componente do Sócrates e do USI. O título usa a família de display — é a fonte de cartaz de show, e é ela que diz, na primeira olhada, que este painel é da banda e não um admin genérico. | 16 |
-| `Components/PrimaryButton.vue` | A ação primária da tela — e há exatamente UMA por tela (CORE §6). Ela é preenchida com a cor da MARCA e não com neutro-escuro, ao contrário do Sócrates. | 18 |
-| `Components/SecondaryButton.vue` |  | 14 |
+| `Components/PageHeader.vue` | Cabeçalho de tela. Mesmo nome do componente do Sócrates e do USI. O título usa a família de display — é a fonte de cartaz de show, e é ela que diz, na primeira olhada, que este painel é da banda e não um admin genérico. | 17 |
+| `Components/PrimaryButton.vue` | A ação primária da tela — e há exatamente UMA por tela (CORE §6). Ela é preenchida com a cor da MARCA e não com neutro-escuro, ao contrário do Sócrates. | 19 |
+| `Components/SecondaryButton.vue` |  | 15 |
 | `Components/SelectComBusca.vue` | Select com busca — 07/10/2026. Mesmo nome e mesmo comportamento do componente do Sócrates, de onde veio (pendência 179). | 1 |
-| `Components/TextInput.vue` |  | 15 |
+| `Components/TextInput.vue` |  | 16 |
 | `Components/TransitionRightCard.vue` | Cartão que entra deslizando pela direita — é o `TransitionRightCard` da casa (SSB, Sócrates), com o nome em português como o resto deste repo. | 1 |
-| `Components/TwoStepConfirm.vue` | Confirmação em dois passos, com o MESMO nome do componente do SSB e do BHD. | 8 |
+| `Components/TwoStepConfirm.vue` | Confirmação em dois passos, com o MESMO nome do componente do SSB e do BHD. | 9 |
 | `Components/Painel/EditorDeTexto.vue` | Editor dos textos do blog (bloco 3a da 246, 04/11/2026). TipTap 3, MIT. | 1 |
 | `Components/Painel/MenuConta.vue` |  | 1 |
 | `Components/Painel/Sidebar.vue` |  | 1 |
-| `Layouts/AuthenticatedLayout.vue` | O shell do painel. Sidebar fixa no desktop, gaveta no celular. O conteúdo tem largura máxima porque tabela de 2000px de largura não se lê. | 17 |
+| `Layouts/AuthenticatedLayout.vue` | O shell do painel. Sidebar fixa no desktop, gaveta no celular. O conteúdo tem largura máxima porque tabela de 2000px de largura não se lê. | 18 |
 | `Layouts/GuestLayout.vue` |  | 5 |
 
 ## Views Blade
@@ -99,6 +100,7 @@ Coluna "Aberta por": a classe que chama `Inertia::render`.
 | `partials.demo-porta` | A porta das demonstrações com `pede_contato`: nome, e-mail, telefone, aceite e o nosso captcha, antes de entregar a ferramenta (`DemoLeadController`). |  |
 | `partials.demo-topo` | O cabeçalho de toda demonstração: volta, título, e o selo que diz que o dado é inventado. `$selo` troca a frase onde o dado é do próprio visitante. |  |
 | `partials.formulario-estilos` | Estilo de formulário do site: campos, consentimento e o widget do captcha. Mora aqui desde que a demonstração da planilha ganhou formulário próprio (11/10/2026); antes vivia só na home. Vai DENTRO de um &lt;style>. |  |
+| `partials.galeria-de-telas` | Fotos de um sistema que abrem grandes, cada uma com a sua explicação (31/12/2026). Serve a qualquer página: `$pasta` (endereço das fotos) e `$telas` = [arquivo => ['titulo', 'quem', 'resumo', 'alt', 'pontos' => [...]]]. |  |
 | `partials.progresso-navegacao` | Indicador de navegação entre páginas. O site é Blade multi-página: cada clique no menu troca o documento inteiro. |  |
 | `partials.redes` | As redes, num lugar só — 23/08/2026. A mesma lista aparecia três vezes (barra do rodapé da home, pilha flutuante da home, e o rodapé da outra página não tinha nenhuma). |  |
 | `partials.seo` | SEO e GEO do casco (18/10/2026). Vale para toda página que estende o layout. |  |

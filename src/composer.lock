@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7e30bf26ded1d8547ccd77c05278c126",
+    "content-hash": "0e4564b3d4d0f6289103a04dfe7aaaf0",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -6912,6 +6912,56 @@
             "published-time": "2025-12-11T21:29:16+00:00"
         },
         {
+            "name": "urbanodev/aviso-no-site",
+            "version": "v0.2.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/urbanodev81/aviso-no-site",
+                "reference": "20bf1c0d595276ef00259b622845718f39bd3fc5"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/urbanodev81/aviso-no-site/zipball/20bf1c0d595276ef00259b622845718f39bd3fc5",
+                "reference": "20bf1c0d595276ef00259b622845718f39bd3fc5",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/console": "^12.0 || ^13.0",
+                "illuminate/database": "^12.0 || ^13.0",
+                "illuminate/support": "^12.0 || ^13.0",
+                "illuminate/validation": "^12.0 || ^13.0",
+                "php": "^8.3",
+                "urbanodev/midia": "^0.2.4"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^10.0 || ^11.0",
+                "phpunit/phpunit": "^11.0 || ^12.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "UrbanoDev\\AvisoNoSite\\AvisoNoSiteServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "UrbanoDev\\AvisoNoSite\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "UrbanoDev\\AvisoNoSite\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Aviso no site para o visitante: vários avisos por site num painel só, período e frequência escolhidos pelo dono, \"não mostrar mais\" guardado só no navegador (LGPD), imagem opcional e kit de datas.",
+            "time": "2027-01-02T02:11:19+00:00"
+        },
+        {
             "name": "urbanodev/blog",
             "version": "v0.7.0",
             "source": {
@@ -7021,16 +7071,16 @@
         },
         {
             "name": "urbanodev/midia",
-            "version": "v0.2.3",
+            "version": "v0.2.4",
             "source": {
                 "type": "git",
-                "url": "https://github.com/urbanodev81/midia.git",
-                "reference": "bced0d21c77d8bc70e87edbff7361119f1c640c6"
+                "url": "https://github.com/urbanodev81/midia",
+                "reference": "ad96756616779fca76170273004ef36ad50cdc50"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/urbanodev81/midia/zipball/bced0d21c77d8bc70e87edbff7361119f1c640c6",
-                "reference": "bced0d21c77d8bc70e87edbff7361119f1c640c6",
+                "url": "https://api.github.com/repos/urbanodev81/midia/zipball/ad96756616779fca76170273004ef36ad50cdc50",
+                "reference": "ad96756616779fca76170273004ef36ad50cdc50",
                 "shasum": ""
             },
             "require": {
@@ -7072,11 +7122,7 @@
                 "MIT"
             ],
             "description": "Upload de imagem e arquivo da casa: regrava em GD (sem EXIF/GPS, foto em pé), tipo pelo conteúdo, escopo por cliente, arquivo privado com download autorizado, registro de uso e faxina em quarentena.",
-            "support": {
-                "source": "https://github.com/urbanodev81/midia/tree/v0.2.3",
-                "issues": "https://github.com/urbanodev81/midia/issues"
-            },
-            "time": "2026-11-08T04:42:17+00:00"
+            "time": "2026-11-30T04:03:05+00:00"
         },
         {
             "name": "urbanodev/visitas",

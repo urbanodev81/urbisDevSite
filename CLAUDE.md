@@ -218,6 +218,11 @@ o do molde "site pequeno" (Duo/Girls/WJ), e o painel veio de lá:
   `terminate`). Tela em Visitas (`visitas.ver` = quem vê contatos ou o site) e
   cartão no Início. A contagem de leitura do blog (`blog_leituras`) segue à
   parte: ela mede quem ficou 4 s no texto, e a visita mede a página aberta.
+- **Avisos do site (01/01/2027, 293).** Pacote `urbanodev/aviso-no-site` (`../../pacotes/aviso-no-site`, público; a tela
+  veio da WJ). Site › Avisos (`configuracoes.gerenciar`) cria o recado; o layout lê só por `App\Support\AvisosDoSite` (banco
+  fora = nenhum aviso) e a janela vem da rota do pacote, dentro da CSP. Cores pelos tokens, no layout. Exige o pacote **0.2.2+**:
+  este site roda em `America/Sao_Paulo`, e até a 0.2.1 o aviso saía 3 h depois. Sem o painel:
+  `php artisan aviso-no-site:gravar --listar` (simula sem `--executar`; não leva imagem).
 - **Configuração do site (bloco 4a, 06/11/2026).** Catálogo em
   `App\Support\ConfiguracaoDoSite` (veio do Duo): chave fora dele não existe.
   Nas views, `{{ $site('contato.email') }}` (compartilhado no

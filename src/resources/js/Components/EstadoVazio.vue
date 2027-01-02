@@ -1,8 +1,8 @@
 <script setup>
 // Lista FECHADA (03/11/2026): o `import *` levava a biblioteca inteira.
-import { FileText, Inbox, ScrollText } from 'lucide-vue-next';
+import { FileText, Inbox, Megaphone, ScrollText } from 'lucide-vue-next';
 
-const icones = { FileText, Inbox, ScrollText };
+const icones = { FileText, Inbox, Megaphone, ScrollText };
 import { computed } from 'vue';
 
 /**

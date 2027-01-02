@@ -2,11 +2,20 @@
 
 > Gerado por `docs/manual/gerar-referencia.py`. Não edite: mude o comentário no código e rode de novo.
 
-25 classes. Índice geral em [README.md](README.md).
+26 classes. Índice geral em [README.md](README.md).
 
 Pastas: [app/Support](#appsupport) · [app/Support/Alertas](#appsupportalertas) · [app/Support/Auditoria](#appsupportauditoria) · [app/Support/Avisos](#appsupportavisos) · [app/Support/Captcha](#appsupportcaptcha) · [app/Support/Contatos](#appsupportcontatos) · [app/Support/Financeiro](#appsupportfinanceiro) · [app/Support/Security](#appsupportsecurity)
 
 ## app/Support
+
+### AvisosDoSite
+
+`AvisosDoSite.php:17`
+
+Os avisos que abrem para o visitante (pacote `urbanodev/aviso-no-site`, 293).
+
+- Métodos: `noAr()`
+- Usada por: `AvisoDoSiteController`
 
 ### ConfiguracaoDoSite
 
@@ -40,10 +49,12 @@ Dados públicos brasileiros para as demonstrações (20/10/2026): CEP (ViaCEP, c
 
 A porta da demonstração "Central de chamados" (30/12/2026, pendência 324).
 
+- `quem()`: O resumo do contato, para contar entradas por dia sem guardar o contato na conta.
 - `enderecoDeEntrada()`: Endereço de entrada com um bilhete novo.
 - `ramoLegivel()`: O ramo como o painel mostra: o rótulo da lista ou o que a pessoa escreveu em "Outro".
 - Outros métodos: `configurada()`
 - Usada por: `DemoLeadController`, `config/demonstracoes.php`
+- Testes: `DemonstracaoDeChamadosTest`
 
 ### LancamentosDoSite
 
@@ -73,7 +84,7 @@ Nome legível de um perfil.
 
 - Métodos: `rotulo()`, `descricao()`
 - Usada por: `CriarUsuario`, `HandleInertiaRequests`, `User`, `UsuarioController`, `database/seeders/PerfisESeguranca.php`
-- Testes: `AparelhoConfiavelTest`, `AvisoAoOperadorTest`, `BlogNoBancoTest`, `CaixaDoPainelTest` e mais 16
+- Testes: `AparelhoConfiavelTest`, `AvisoAoOperadorTest`, `AvisosDoSiteTest`, `BlogNoBancoTest` e mais 17
 
 ### PerguntasDoSite
 

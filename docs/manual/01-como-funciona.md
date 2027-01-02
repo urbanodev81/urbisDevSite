@@ -34,6 +34,7 @@ painel são geradas a partir dele.
 | Textos da página inicial, contato, redes | Painel, Configurações | `ConfiguracaoDoSite` |
 | O que fazemos | Painel, Serviços | `ServicosDoSite` |
 | Banner de lançamentos | Painel, Lançamentos | `LancamentosDoSite` |
+| Aviso que abre numa janela | Painel, Avisos (ou `php artisan aviso-no-site:gravar`) | `AvisosDoSite` |
 | Perguntas | Painel, Perguntas | `PerguntasDoSite` |
 | Blog | Painel, Blog | Pacote `urbanodev/blog` |
 | **Trabalhos e vídeos** | **No Sócrates**, projeto, guia Portfólio | `Portfolio` |

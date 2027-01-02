@@ -89,6 +89,7 @@
                     <ul>
                         <li><strong>Cookies técnicos de sessão:</strong> utilizados estritamente para o funcionamento dos formulários e para protegê-los contra envios forjados a partir de outros sites, com validade de 2 horas de inatividade.</li>
                         <li><strong>Preferência de tema (claro/escuro):</strong> armazenada localmente no navegador do usuário (<code>localStorage</code>), sem transmissão de dados para os servidores da UrbisDev.</li>
+                        <li><strong>Avisos do site já vistos:</strong> quando você fecha um aviso ou marca "Não mostrar mais", essa escolha fica só no seu navegador (<code>localStorage</code>), sem transmissão de dados para os servidores da UrbisDev.</li>
                     </ul>
 
                     <h2 id="terceiros">4. Compartilhamento de dados com terceiros</h2>

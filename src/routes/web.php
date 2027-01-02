@@ -12,6 +12,7 @@ use App\Http\Controllers\DemoDadosController;
 use App\Http\Controllers\DemoIaController;
 use App\Http\Controllers\DemoLeadController;
 use App\Http\Controllers\Painel\AuditoriaController;
+use App\Http\Controllers\Painel\AvisoDoSiteController;
 use App\Http\Controllers\Painel\BlogPreviaController;
 use App\Http\Controllers\Painel\TextoController;
 use App\Http\Controllers\Painel\ImagensController;
@@ -315,6 +316,17 @@ Route::middleware('auth')->prefix('painel')->group(function () {
             ->middleware('throttle:20,1')->name('update');
         Route::delete('lancamentos/{lancamento}', [LancamentoController::class, 'destroy'])->whereNumber('lancamento')->name('destroy');
         Route::post('lancamentos/{lancamento}/mover', [LancamentoController::class, 'mover'])->whereNumber('lancamento')->name('mover');
+    });
+
+    // Avisos que abrem para o visitante (293, 01/01/2027). Mesma permissão.
+    // Arquivar, não excluir. POST e não PUT ao editar: leva arquivo (multipart).
+    Route::middleware('can:configuracoes.gerenciar')->prefix('site/avisos')->name('painel.avisos-do-site.')->group(function () {
+        Route::get('/', [AvisoDoSiteController::class, 'index'])->name('index');
+        Route::post('/', [AvisoDoSiteController::class, 'store'])->middleware('throttle:20,1')->name('store');
+        Route::post('{aviso}', [AvisoDoSiteController::class, 'update'])->whereUuid('aviso')->middleware('throttle:20,1')->name('update');
+        Route::patch('{aviso}/alternar', [AvisoDoSiteController::class, 'alternar'])->whereUuid('aviso')->name('alternar');
+        Route::delete('{aviso}', [AvisoDoSiteController::class, 'destroy'])->whereUuid('aviso')->name('destroy');
+        Route::post('{aviso}/restaurar', [AvisoDoSiteController::class, 'restore'])->whereUuid('aviso')->name('restore');
     });
 
     // Perguntas de "Como trabalhamos" (bloco 4d, 08/11/2026). Mesma permissão.

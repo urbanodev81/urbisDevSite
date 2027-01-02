@@ -174,4 +174,4 @@ Uma conta de acesso ao painel.
 - `perfilPrincipal()`: O nome do perfil principal, para a tela. Uma conta pode ter mais de um papel; a tela mostra o primeiro e a listagem mostra todos.
 - Outros métodos: `administrador()`, `registrarAcesso()`, `scopeAtivos()`
 - Usada por: `AparelhoConfiavel`, `AparelhosConfiaveis`, `AppServiceProvider`, `Auditoria`, `AuditoriaController`, `BlogComentario` e mais 10
-- Testes: `AparelhoConfiavelTest`, `AvisoAoOperadorTest`, `BlogNoBancoTest`, `CaixaDoPainelTest` e mais 17
+- Testes: `AparelhoConfiavelTest`, `AvisoAoOperadorTest`, `AvisosDoSiteTest`, `BlogNoBancoTest` e mais 18

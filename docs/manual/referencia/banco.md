@@ -2,11 +2,11 @@
 
 > Gerado por `docs/manual/gerar-referencia.py`. Não edite: mude o comentário no código e rode de novo.
 
-37 tabelas, lidas do banco local depois das migrations. `?` = aceita vazio.
+38 tabelas, lidas do banco local depois das migrations. `?` = aceita vazio.
 
-**Tabelas que seguram o resto** (quantas apontam para elas): [`users`](#users) (5), [`permissions`](#permissions) (2), [`roles`](#roles) (2), [`compromissos`](#compromissos) (1), [`midias`](#midias) (1)
+**Tabelas que seguram o resto** (quantas apontam para elas): [`users`](#users) (5), [`midias`](#midias) (2), [`permissions`](#permissions) (2), [`roles`](#roles) (2), [`compromissos`](#compromissos) (1)
 
-Índice: [aparelhos_confiaveis](#aparelhos_confiaveis) · [auditorias](#auditorias) · [blog_comentarios](#blog_comentarios) · [blog_imagens](#blog_imagens) · [blog_leituras](#blog_leituras) · [blog_votos](#blog_votos) · [cache](#cache) · [cache_locks](#cache_locks) · [compromisso_pagamentos](#compromisso_pagamentos) · [compromissos](#compromissos) · [configuracoes](#configuracoes) · [contatos](#contatos) · [failed_jobs](#failed_jobs) · [ips_de_acesso](#ips_de_acesso) · [job_batches](#job_batches) · [jobs](#jobs) · [lancamentos](#lancamentos) · [midia_usos](#midia_usos) · [midias](#midias) · [migrations](#migrations) · [model_has_permissions](#model_has_permissions) · [model_has_roles](#model_has_roles) · [password_reset_tokens](#password_reset_tokens) · [perguntas](#perguntas) · [permissions](#permissions) · [politicas_retencao](#politicas_retencao) · [role_has_permissions](#role_has_permissions) · [roles](#roles) · [servicos](#servicos) · [sessions](#sessions) · [socrates_outbox](#socrates_outbox) · [textos](#textos) · [users](#users) · [visitas_dias](#visitas_dias) · [visitas_marcas](#visitas_marcas) · [visitas_paginas](#visitas_paginas) · [visitas_sais](#visitas_sais)
+Índice: [aparelhos_confiaveis](#aparelhos_confiaveis) · [auditorias](#auditorias) · [avisos_no_site](#avisos_no_site) · [blog_comentarios](#blog_comentarios) · [blog_imagens](#blog_imagens) · [blog_leituras](#blog_leituras) · [blog_votos](#blog_votos) · [cache](#cache) · [cache_locks](#cache_locks) · [compromisso_pagamentos](#compromisso_pagamentos) · [compromissos](#compromissos) · [configuracoes](#configuracoes) · [contatos](#contatos) · [failed_jobs](#failed_jobs) · [ips_de_acesso](#ips_de_acesso) · [job_batches](#job_batches) · [jobs](#jobs) · [lancamentos](#lancamentos) · [midia_usos](#midia_usos) · [midias](#midias) · [migrations](#migrations) · [model_has_permissions](#model_has_permissions) · [model_has_roles](#model_has_roles) · [password_reset_tokens](#password_reset_tokens) · [perguntas](#perguntas) · [permissions](#permissions) · [politicas_retencao](#politicas_retencao) · [role_has_permissions](#role_has_permissions) · [roles](#roles) · [servicos](#servicos) · [sessions](#sessions) · [socrates_outbox](#socrates_outbox) · [textos](#textos) · [users](#users) · [visitas_dias](#visitas_dias) · [visitas_marcas](#visitas_marcas) · [visitas_paginas](#visitas_paginas) · [visitas_sais](#visitas_sais)
 
 ## aparelhos_confiaveis
 
@@ -49,6 +49,38 @@ Nasce em: `2026_08_31_100110_create_auditoria_tables.php`
 | `user_agent` ? | varchar(255) |  |  |  |
 | `ocorreu_em` | timestamptz |  |  |  |
 | `created_at` ? | timestamp |  |  |  |
+
+## avisos_no_site
+
+Nasce em: `pacote urbanodev/aviso-no-site`
+
+| Coluna | Tipo | Padrão | Liga com | Nota |
+|---|---|---|---|---|
+| `id` | bigint |  |  |  |
+| `uuid` | uuid |  |  |  |
+| `escopo` ? | varchar(64) |  |  |  |
+| `titulo` | varchar(120) |  |  |  |
+| `texto` | text |  |  |  |
+| `botao_rotulo` ? | varchar(60) |  |  |  |
+| `botao_link` ? | varchar(500) |  |  |  |
+| `imagem_midia_id` ? | bigint |  | `midias` (vira vazio) |  |
+| `imagem_alt` ? | varchar(300) |  |  |  |
+| `kit` ? | varchar(40) |  |  |  |
+| `ativo` | boolean | `false` |  |  |
+| `inicio` ? | timestamp |  |  |  |
+| `fim` ? | timestamp |  |  |  |
+| `frequencia` | varchar(20) | `'intervalo'` |  |  |
+| `intervalo_horas` | smallint | `'24'` |  |  |
+| `prioridade` | smallint | `'0'` |  |  |
+| `versao` | integer | `1` |  |  |
+| `atualizado_em` ? | timestamp |  |  |  |
+| `origem` | varchar(20) | `'cliente'` |  |  |
+| `autor_id` ? | varchar(36) |  |  |  |
+| `created_at` ? | timestamp |  |  |  |
+| `updated_at` ? | timestamp |  |  |  |
+| `deleted_at` ? | timestamp |  |  |  |
+
+Não repete: `uuid`
 
 ## blog_comentarios
 
@@ -333,7 +365,7 @@ Não repete: `midia_id + usuario_type + usuario_id + campo`
 ## midias
 
 Nasce em: `2026_11_07_100000_registra_imagens_antigas_no_pacote.php`  
-Apontam para ela: `midia_usos`
+Apontam para ela: `avisos_no_site`, `midia_usos`
 
 | Coluna | Tipo | Padrão | Liga com | Nota |
 |---|---|---|---|---|
